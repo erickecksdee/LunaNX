@@ -16,6 +16,7 @@ LUNANX_SOURCE_ORIGIN(u71d64d34926d73f3d5aa, "71d64d34926d73f3d5aa")
 #include "luna/recent_games.hpp"
 #include "luna/search_match.hpp"
 #include "qr_code_view.hpp"
+#include "search_keyboard_view.hpp"
 #include "settings_view.hpp"
 #include "stream_view.hpp"
 
@@ -25,6 +26,7 @@ LUNANX_SOURCE_ORIGIN(u71d64d34926d73f3d5aa, "71d64d34926d73f3d5aa")
 #include <map>
 #include <optional>
 #include <set>
+#include <utility>
 
 namespace lunanx
 {
@@ -467,6 +469,27 @@ void LibraryView::draw(NVGcontext* vg, float x, float y, float width, float heig
     const bool main_activity = IsFrontmost();
     const bool library_visible = library_panel_->getVisibility() == brls::Visibility::VISIBLE ||
                                  rendered_layout_ == "List";
+    // + et − ensemble, une fois relâchés : la recherche au clavier violet, comme le clavier en jeu.
+    if (main_activity && library_visible && rendered_layout_ != "List" && !catalog_.empty())
+    {
+        brls::ControllerState state {};
+        brls::Application::getPlatform()->getInputManager()->updateUnifiedControllerState(&state);
+        const bool plus = state.buttons[brls::BUTTON_START], minus = state.buttons[brls::BUTTON_BACK];
+        if (plus && minus)
+            search_chord_ = true;
+        else if (!plus && !minus && std::exchange(search_chord_, false) && LoadStreamSettings().game_keyboard)
+        {
+            auto alive = alive_;
+            brls::sync([this, alive] {
+                if (*alive)
+                    BeginSearch();
+            });
+        }
+    }
+    else
+    {
+        search_chord_ = false;
+    }
     if (main_activity && library_visible && !catalog_.empty())
     {
         nvgSave(vg);
@@ -1461,6 +1484,18 @@ void LibraryView::BeginSearch()
     if (catalog_.empty() || rendered_layout_ == "List" || !IsFrontmost())
         return;
     auto alive = alive_;
+    // Le clavier violet du jeu, par-dessus la bibliothèque : la croix choisit les lettres,
+    // + lance la recherche et le jeu trouvé se choisit aussitôt à la manette.
+    if (LoadStreamSettings().game_keyboard)
+    {
+        brls::Application::pushActivity(new brls::Activity(new SearchKeyboardView(search_query_,
+                                            [this, alive](std::string text) {
+                                                if (*alive)
+                                                    ApplySearch(text);
+                                            })),
+                                        brls::TransitionAnimation::FADE);
+        return;
+    }
     // Le clavier de la Switch est une applet bloquante qui rappelle cette fonction avant de
     // rendre la main : la saisie est appliquée ensuite, hors du clic qui a ouvert le clavier.
     brls::Application::getImeManager()->openForText(

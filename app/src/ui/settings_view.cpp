@@ -228,10 +228,11 @@ SettingsView::SettingsView(std::function<void()> on_signed_out)
                  });
     list->addView(rumble);
 
-    // L + ZL + R + ZR : le clavier de LunaONE par-dessus le jeu, pour y saisir du texte.
-    // À couper pour un jeu qui se sert de cette combinaison.
+    // + et − : le clavier de LunaONE par-dessus le jeu, pour y saisir du texte, et pour la
+    // recherche de la bibliothèque. Coupé, + et − ne font que quitter (5 s) et la recherche
+    // ouvre le clavier de la Switch.
     auto* keyboard = new brls::BooleanCell();
-    keyboard->init(Tr("Clavier virtuel (L + ZL + R + ZR)"), settings_.game_keyboard, [this](bool on) {
+    keyboard->init(Tr("Clavier virtuel (+ et −)"), settings_.game_keyboard, [this](bool on) {
         settings_.game_keyboard = on;
         Save();
     });
@@ -398,7 +399,7 @@ SettingsView::SettingsView(std::function<void()> on_signed_out)
 
     auto* about = new brls::Label();
     about->setText(TrFormat("LunaNX {} · par KazaR-RooT · licence GPL-3.0\nClient non officiel, sans lien "
-                            "avec Amazon ni Nintendo.\nQuitter une partie : ZL + ZR + Moins · clavier en jeu : L + ZL + R + ZR.",
+                            "avec Amazon ni Nintendo.\nQuitter une partie : + et − (5 s) · clavier : + et − · infos : L + R + −.",
                             {kAppVersion}));
     about->setFontSize(15);
     about->setTextColor(nvgRGB(130, 134, 145));

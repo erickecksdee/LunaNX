@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 4.2.0 logo">
+  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 4.3.0 logo">
 </p>
 
-<h1 align="center">LunaNX 4.2.0</h1>
+<h1 align="center">LunaNX 4.3.0</h1>
 <p align="center"><strong>Amazon Luna cloud gaming on Nintendo Switch and Switch 2</strong></p>
 
 <p align="center">
-  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v4.2.0"><img src="https://img.shields.io/badge/release-v4.2.0-8955ff" alt="Release v4.2.0"></a>
+  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v4.3.0"><img src="https://img.shields.io/badge/release-v4.3.0-8955ff" alt="Release v4.3.0"></a>
   <img src="https://img.shields.io/badge/platform-Switch%20%7C%20Switch%202%20Homebrew-e60012" alt="Nintendo Switch and Switch 2 homebrew">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 license"></a>
 </p>
@@ -17,7 +17,7 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 
 **Created by KazaR-RooT.** This is the official LunaNX repository.
 
-**[Download LunaNX 4.2.0](https://github.com/kazar-root/LunaNX/releases/tag/v4.2.0)** ·
+**[Download LunaNX 4.3.0](https://github.com/kazar-root/LunaNX/releases/tag/v4.3.0)** ·
 [Installation guide](INSTALLATION.md) · [Release notes](RELEASE_NOTES.md) · [Report an issue](https://github.com/kazar-root/LunaNX/issues)
 
 > LunaNX is an unofficial community project, independent of Amazon and Nintendo. You need
@@ -28,6 +28,27 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 **You can even play Warhammer 40,000: Space Marine 2 on the Switch with LunaNX, since December 4, 2026.**
 
 ![Warhammer 40,000: Space Marine 2 in the LunaNX library on a Nintendo Switch](docs/screenshots/v3/space-marine-2.jpg)
+
+## What's new in 4.3.0
+
+The same shortcuts as [LunaONE V1.7](https://github.com/kazar-root/LunaONE/releases/tag/V1.7), and
+the purple keyboard for the search.
+
+- **+ and −, pressed briefly: the on-screen keyboard** (it was **L + ZL + R + ZR**). It opens
+  when both are let go; the game gets neither of them.
+- **+ and −, held for 5 seconds: leave the game** (it was **ZL + ZR + −**).
+  **Ctrl + Alt + Shift + Q** on a USB keyboard still leaves.
+- **L + R + −: the stream's info** (battery, clock, bitrate, FPS), shown or hidden. None of the
+  three buttons reaches the game while they are held.
+- **Search with the purple keyboard.** The **Search** button, or **+ and −** in the library,
+  opens the keyboard of the game over the library: the D-pad or the left stick picks the
+  letters, **A** types, **B** deletes, **+** searches and **−** closes. The games found are
+  then chosen straight away with the controller. With **Settings › Virtual keyboard** off, the
+  search uses the Switch's keyboard as before.
+
+LunaONE uses the same buttons on every platform: View + Menu and LB + RB + View on an Xbox
+controller or the virtual gamepad, Share + Options and L1 + R1 + Share on PlayStation,
+SELECT + START and L1 + R1 + SELECT on Anbernic handhelds.
 
 ## What's new in 4.2.0
 
@@ -216,16 +237,17 @@ password only on the official Amazon page shown by LunaNX.
 | Previous / next section | **ZL / ZR** |
 | Main menu / search / account | Labeled header buttons |
 | Add the selected game to the HOME Menu | **Main menu → Create a shortcut** |
-| Search | **Search** button: the whole catalog, plus Luna's own search |
+| Search | **Search** button, or **+ and −** together: the purple keyboard, then **+** to search. The whole catalog, plus Luna's own search |
 | Settings | Header button or **X** |
 | Refresh library | **Y** |
 | Close the search / return to All games | **B** |
-| Leave a running game | **ZL + ZR + −** together, or **Ctrl + Alt + Shift + Q** on a USB keyboard |
-| Type text in a game with the on-screen keyboard | **L + ZL + R + ZR** together (**Settings › Virtual keyboard**) |
-| On-screen keyboard: size / opacity / symbols / close | **ZL / ZR**, **L / R**, **L3**, **−** |
-| Toggle battery, clock, bitrate and FPS | **+ and −** together during gameplay |
+| Leave a running game | **+ and −** held together for 5 seconds, or **Ctrl + Alt + Shift + Q** on a USB keyboard |
+| Type text in a game with the on-screen keyboard | **+ and −** pressed together briefly (**Settings › Virtual keyboard**) |
+| On-screen keyboard: type / delete / space / Shift / symbols | **A**, **B**, **X**, **Y**, **L3** |
+| On-screen keyboard: Enter / close / size / opacity | **+**, **−**, **ZL / ZR**, **L / R** |
+| Toggle battery, clock, bitrate and FPS | **L + R + −** together during gameplay |
 | Technical overlay, if enabled in Settings | **L3 + R3** |
-| Quit LunaNX | **Main menu → Quit**, or the HOME button (**+** and **−** never quit) |
+| Quit LunaNX | **Main menu → Quit**, or the HOME button (**+** and **−** never quit LunaNX itself) |
 
 ## Features and compatibility
 

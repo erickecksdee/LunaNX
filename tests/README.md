@@ -8,8 +8,9 @@ and detection of modified source or binary content. All fixtures are temporary a
 PYTHONDONTWRITEBYTECODE=1 python3 tests/provenance_test.py
 ```
 
-`menu_and_metrics_test.cpp` checks the + / − chord (including staggered presses and releases),
-standalone Start/Guide/Back delivery, measured stream rates and the battery estimate's warm-up,
+`menu_and_metrics_test.cpp` checks L + R + − for the stream info (none of the three reaches the
+game until they are let go), the + / − chord kept from the game (including staggered presses and
+releases), standalone Start/Guide/Back delivery, measured stream rates and the battery estimate's warm-up,
 charging and sleep handling. It has no dependencies beyond the standard library:
 
 ```sh
@@ -28,7 +29,8 @@ c++ -std=c++20 -Wall -Wextra -Werror -Iapp/src tests/keyboard_mouse_input_test.c
 ```
 
 `game_keyboard_test.cpp` checks the on-screen keyboard of the game (the same as LunaONE's):
-L + ZL + R + ZR opens and closes it, the controller types while it is open, the French layout,
++ and − pressed briefly open and close it (held 5 s, they leave the game instead), the controller
+types while it is open, the French layout,
 Shift, delete, space, + for Enter, − to close, L3 for the symbols, the repeat of a held direction,
 L / R for its opacity and ZL / ZR for its size, fingers on its keys and on − and +, and a finger
 held 3 s that moves it, always whole on the screen:

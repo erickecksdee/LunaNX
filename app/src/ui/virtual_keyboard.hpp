@@ -4,17 +4,20 @@
 
 #include "input/luna_input_encoder.hpp"
 
+#include <chrono>
 #include <cstddef>
 #include <string>
 #include <vector>
 
 namespace lunanx::ui
 {
-// L1 + R1 + L2 + R2 held together shows or hides the on-screen keyboard.
+// + and − together (View + Menu in LunaONE) show or hide the on-screen keyboard
+// when let go; held kLeaveHold, they leave the game instead.
+inline constexpr std::chrono::seconds kLeaveHold {5};
 constexpr bool VirtualKeyboardChord(const input::GamepadState& pad)
 {
-    constexpr auto shoulders = input::kLeftShoulder | input::kRightShoulder;
-    return (pad.buttons & shoulders) == shoulders && pad.left_trigger >= 128 && pad.right_trigger >= 128;
+    constexpr auto pair = input::kBack | input::kStart;
+    return (pad.buttons & pair) == pair;
 }
 
 enum class KeyKind { Character, Shift, Layout, Symbols, Space, Backspace, Submit };

@@ -139,6 +139,8 @@ class LibraryView : public brls::Box
     std::string language_;
     std::shared_ptr<luna::LunaClient> client_;
     std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+    // + et − tenus ensemble sur la bibliothèque : la recherche s'ouvre quand ils sont relâchés.
+    bool search_chord_ = false;
     bool loading_ = false;
     uint64_t account_generation_ = 0;
     std::shared_ptr<std::atomic_bool> code_sign_in_cancel_;

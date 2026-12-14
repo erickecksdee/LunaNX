@@ -1,5 +1,5 @@
-// The on-screen keyboard during a game: L + ZL + R + ZR opens and closes
-// it; while it is open the controller types instead of playing; what it types
+// The on-screen keyboard during a game: + and − (View + Menu), pressed briefly, opens
+// and closes it; while it is open the controller types instead of playing; what it types
 // leaves as keys; a finger types the key under it, changes the size and the
 // opacity, and moves the keyboard when held.
 #include "ui/game_keyboard.hpp"
@@ -23,7 +23,7 @@ input::GamepadState Pad(std::uint16_t buttons, int lt = 0, int rt = 0)
     return pad;
 }
 
-const auto kChord = Pad(input::kLeftShoulder | input::kRightShoulder, 255, 255);
+const auto kChord = Pad(input::kBack | input::kStart);
 } // namespace
 
 int main()
@@ -41,13 +41,15 @@ int main()
     assert(!tick(Pad(0)));
     assert(!keyboard.Open());
 
-    // The chord opens it; nothing reaches the game until it is let go, and
-    // after that the controller types.
+    // The chord opens it once both are let go; nothing reaches the game
+    // meanwhile, and after that the controller types.
     const auto revision = keyboard.Revision();
     assert(tick(kChord));
-    assert(keyboard.Open() && keyboard.Revision() != revision);
-    assert(tick(Pad(input::kLeftShoulder)));
+    assert(!keyboard.Open());
+    assert(tick(Pad(input::kBack)));
+    assert(!keyboard.Open());
     assert(tick(Pad(0)));
+    assert(keyboard.Open() && keyboard.Revision() != revision);
     assert(typed.empty());
 
     // French layout: « a » first, « z » to its right.
@@ -92,25 +94,35 @@ int main()
     tick(Pad(0));
     assert(keyboard.View().row == 2);
 
-    // Menu sends Enter and closes; the game gets the controller once Menu is let go.
+    // Menu alone, let go, sends Enter and closes; then the game has the controller.
     typed.clear();
     assert(tick(Pad(input::kStart)));
+    assert(keyboard.Open() && typed.empty());
+    assert(tick(Pad(0)));
     assert(!keyboard.Open());
     assert(typed.size() == 1 && typed[0].key == "Enter");
-    assert(tick(Pad(input::kStart)));
     assert(!tick(Pad(0)));
     assert(!tick(Pad(input::kA)));
     assert(typed.size() == 1);
 
-    // The chord again opens, and closes without Enter.
+    // The chord again opens, and closes without Enter, even when View or
+    // Menu went down first.
     tick(Pad(0));
     assert(tick(kChord));
     tick(Pad(0));
     assert(keyboard.Open());
+    assert(tick(Pad(input::kStart)));
     assert(tick(kChord));
+    assert(keyboard.Open());
+    assert(!tick(Pad(0)));
     assert(!keyboard.Open());
-    assert(tick(Pad(0)) == false);
     assert(typed.size() == 1);
+
+    // Held 5 seconds, it leaves the game instead: the keyboard stays closed.
+    assert(tick(kChord));
+    now += kLeaveHold;
+    assert(tick(kChord));
+    assert(!tick(Pad(0)) && !keyboard.Open());
 
     // The hint names the Switch's buttons, on two lines.
     tick(kChord);
@@ -135,14 +147,10 @@ int main()
     assert(keyboard.Look().size == 90);
     tick(Pad(input::kLeftShoulder));
     tick(Pad(input::kLeftShoulder | input::kRightShoulder, 255));
-    tick(kChord);
-    assert(!keyboard.Open());
     tick(Pad(0));
-    assert(keyboard.Look().opacity == 90 && keyboard.Look().size == 90);
+    assert(keyboard.Open() && keyboard.Look().opacity == 90 && keyboard.Look().size == 90);
     // The value shows a moment, then the hint again.
     keyboard.Hold(now + 2s);
-    tick(kChord);
-    tick(Pad(0));
     assert(keyboard.View().hint.find("%") == std::string::npos);
 
     // L3 shows the symbols, the digits stay; again, the letters.
@@ -154,9 +162,11 @@ int main()
     tick(Pad(0));
     assert(keyboard.View().rows[1][0].label == "a");
 
-    // View closes without Enter.
+    // View alone, let go, closes without Enter.
     typed.clear();
     tick(Pad(input::kBack));
+    assert(keyboard.Open());
+    tick(Pad(0));
     assert(!keyboard.Open() && typed.empty());
     tick(Pad(0));
 

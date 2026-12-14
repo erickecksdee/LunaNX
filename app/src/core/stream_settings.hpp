@@ -50,7 +50,7 @@ struct StreamSettings
     std::string language = "en";
     // Vibrations : "High" (intensité demandée par le jeu) ou "Low" (moitié).
     std::string rumble_strength = "High";
-    // L + ZL + R + ZR ouvre le clavier de la console pendant le jeu.
+    // + et − ouvrent le clavier violet en jeu et pour la recherche de la bibliothèque.
     bool game_keyboard = true;
     // La croix directionnelle pousse le stick gauche au lieu d'envoyer ses flèches.
     bool dpad_as_stick = false;

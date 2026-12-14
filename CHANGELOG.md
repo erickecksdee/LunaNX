@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.3.0 — 2026-12-14
+
+- **Shortcuts of LunaONE V1.7.** **+ and −** pressed briefly open or close the on-screen keyboard
+  (it was L + ZL + R + ZR), and held 5 seconds leave the game (`ui::kLeaveHold`; it was
+  ZL + ZR + −). Both act once let go and never reach the game. **L + R + −** shows or hides the
+  quick stats (`StreamMenuButtons`), with L, R and − kept from the game until released.
+- **Library search on the purple keyboard** (`SearchKeyboardView`, a translucent activity over
+  the library): the **Search** button, or + and − in the library, opens it; **+** searches,
+  **−** or B on an empty line closes. Size, opacity and place come from the keyboard settings.
+  With **Settings › Virtual keyboard** off, the search keeps the Switch keyboard (swkbd).
+- About text, the Virtual keyboard setting and the tests follow the new buttons.
+
 ## v4.2.0 — 2026-12-09
 
 - **On-screen keyboard size, opacity and place**, as in LunaONE V1.6 (shared `GameKeyboard`

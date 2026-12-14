@@ -28,9 +28,9 @@ namespace lunanx
 {
 
 // Plein écran pendant une partie : vidéo, état de connexion et manette.
-// Quitter : ZL + ZR + Moins, ou Ctrl + Alt + Maj + Q au clavier.
-// Batterie/heure/débit/FPS : Plus + Moins.
-// Clavier en jeu : L + ZL + R + ZR, le clavier de LunaONE par-dessus le jeu ;
+// Quitter : Plus + Moins gardés 5 secondes, ou Ctrl + Alt + Maj + Q au clavier.
+// Batterie/heure/débit/FPS : L + R + Moins.
+// Clavier en jeu : Plus + Moins pressés brièvement, le clavier de LunaONE par-dessus le jeu ;
 // L / R son opacité, ZL / ZR sa taille, un doigt gardé 3 s dessus le déplace.
 class StreamView : public brls::Box
 {
@@ -50,7 +50,7 @@ class StreamView : public brls::Box
     void DrawLoadingDots(NVGcontext* vg, float cx, float cy);
     void UpdateGameVisibility(const AVFrame* frame);
     void Exit();
-    // L + ZL + R + ZR : le clavier de LunaONE, dans la langue de l'interface.
+    // + et − : le clavier de LunaONE, dans la langue de l'interface.
     // Chaque touche part au jeu au moment où elle est tapée, comme sur un vrai
     // clavier ; la manette ne joue plus tant qu'il est ouvert.
     bool UpdateGameKeyboard(const brls::ControllerState& state, std::chrono::steady_clock::time_point now);
@@ -75,6 +75,9 @@ class StreamView : public brls::Box
     std::chrono::steady_clock::time_point ended_at_ {};
     bool show_debug_ = false;
     bool debug_combo_was_down_ = false;
+    // + et − tenus ensemble depuis pair_since_.
+    bool pair_held_ = false;
+    std::chrono::steady_clock::time_point pair_since_ {};
     bool show_quick_stats_ = false;
     input::StreamMenuButtons menu_buttons_;
     StreamRateSampler rates_;

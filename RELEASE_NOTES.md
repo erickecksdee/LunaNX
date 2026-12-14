@@ -1,7 +1,7 @@
-# LunaNX 4.2.0 — A keyboard you can resize, move and see through
+# LunaNX 4.3.0 — New shortcuts and a purple keyboard for the search
 
-LunaNX 4.2.0 brings the on-screen keyboard of LunaONE V1.6 to Switch and Switch 2. Created by
-**KazaR-RooT**.
+LunaNX 4.3.0 takes the shortcuts of LunaONE V1.7 and brings the purple keyboard of the game to
+the library's search. Created by **KazaR-RooT**.
 
 ## Which file?
 
@@ -13,22 +13,20 @@ library (libounce) and draws with Vulkan instead of deko3d.
 
 ## New
 
-- **Size and opacity of the on-screen keyboard.** In game, with the keyboard open
-  (**L + ZL + R + ZR**), **ZL** / **ZR** make it smaller or larger (40 % to 100 %) and
-  **L** / **R** less or more opaque (20 % to 100 %): the game shows through it, and the
-  letters of the keys stay readable. On the console's screen, the **−** and **+** beside the
-  line of text do the same.
-- **Move it with a finger.** Hold the line of text or the edge of the keyboard for 3 seconds:
-  a purple bar fills, then the keyboard follows your finger. It stays where you leave it.
-- **Symbols and accented letters.** **L3** or the **@#&** key shows two pages of symbols;
-  **ABC** brings the letters back. **−** now closes the keyboard, and **+** still sends Enter
-  and closes it.
-- **Settings › On-screen keyboard size**, **On-screen keyboard opacity** and **On-screen
-  keyboard position** keep what you chose in game; **Default** puts the keyboard back at the
-  bottom.
+- **+ and −, pressed briefly: the on-screen keyboard** over the game (it was
+  **L + ZL + R + ZR**).
+- **+ and −, held for 5 seconds: leave the game** (it was **ZL + ZR + −**).
+  **Ctrl + Alt + Shift + Q** on a USB keyboard still leaves.
+- **L + R + −: the stream's info** (battery, clock, bitrate, FPS).
+- **Search with the purple keyboard.** The **Search** button, or **+ and −** in the library,
+  opens the keyboard over the library: the D-pad or the left stick picks the letters, **A**
+  types, **B** deletes, **X** adds a space, **+** searches and **−** closes. The games found
+  are then chosen straight away with the controller. With **Settings › Virtual keyboard** off,
+  the search uses the Switch's keyboard as before.
 
-The same keyboard, and a new editor for the virtual gamepad, arrive on computers, phones, TVs
-and Anbernic handhelds in [LunaONE V1.6](https://github.com/kazar-root/LunaONE/releases/tag/V1.6).
+LunaONE V1.7 uses the same buttons on every platform: View + Menu and LB + RB + View on an Xbox
+controller or the virtual gamepad, Share + Options and L1 + R1 + Share on PlayStation,
+SELECT + START and L1 + R1 + SELECT on Anbernic handhelds.
 
 ## Install or update
 

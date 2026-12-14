@@ -14,31 +14,48 @@ struct StreamMenuState
     bool start = false;
     bool guide = false;
     bool back = false;
+    // L + R + − : L et R restent hors du jeu jusqu'à leur relâchement.
+    bool hold_shoulders = false;
 };
 
-// Réserve + et − jusqu'à leur relâchement après un accord. Le léger délai sur −
-// permet aussi de reconnaître les deux touches pressées à quelques images d'écart.
+// + et − ensemble restent hors du jeu jusqu'à leur relâchement : le clavier une fois
+// relâchés, quitter la partie gardés 5 secondes (StreamView). L + R + − affiche ou
+// masque les infos (débit, FPS, Wi-Fi…), comme LB + RB + View dans LunaONE ; les
+// trois restent hors du jeu jusqu'à leur relâchement. Le léger délai sur − permet
+// aussi de reconnaître les touches pressées à quelques images d'écart.
 class StreamMenuButtons
 {
   public:
     using Clock = std::chrono::steady_clock;
     using TimePoint = Clock::time_point;
 
-    StreamMenuState Update(bool plus, bool minus, TimePoint now)
+    StreamMenuState Update(bool plus, bool minus, bool l, bool r, TimePoint now)
     {
-        if (plus && minus && !suppress_)
+        bool toggle = false;
+        if (l && r && minus && !stats_)
+        {
+            stats_ = true;
+            toggle = true;
+            back_pulse_ = {};
+        }
+        if (stats_ && !l && !r && !minus)
+            stats_ = false;
+        // − appartient aux infos jusqu'à son relâchement.
+        const bool m = minus && !stats_;
+        if (stats_)
+            minus_was_down_ = false;
+        if (plus && m && !suppress_)
         {
             suppress_ = true;
             plus_was_down_ = minus_was_down_ = false;
             start_pulse_ = {};
             back_pulse_ = {};
-            return {.toggle_stats = true};
         }
         if (suppress_)
         {
-            if (!plus && !minus)
+            if (!plus && !m)
                 suppress_ = false;
-            return {};
+            return {.toggle_stats = toggle, .hold_shoulders = stats_};
         }
         if (plus && !plus_was_down_)
         {
@@ -49,15 +66,15 @@ class StreamMenuButtons
             plus_long_ = true;
         if (!plus && plus_was_down_ && !plus_long_)
             start_pulse_.Queue(now);
-        if (minus && !minus_was_down_)
+        if (m && !minus_was_down_)
             minus_at_ = now;
-        const bool held_back = minus && now - minus_at_ >= std::chrono::milliseconds(100);
-        if (!minus && minus_was_down_ && now - minus_at_ < std::chrono::milliseconds(100))
+        const bool held_back = m && now - minus_at_ >= std::chrono::milliseconds(100);
+        if (!m && minus_was_down_ && now - minus_at_ < std::chrono::milliseconds(100))
             back_pulse_.Queue(now);
         plus_was_down_ = plus;
-        minus_was_down_ = minus;
-        return {false, start_pulse_.IsActive(now), plus && plus_long_,
-                held_back || back_pulse_.IsActive(now)};
+        minus_was_down_ = m;
+        return {toggle, start_pulse_.IsActive(now), plus && plus_long_, held_back || back_pulse_.IsActive(now),
+                stats_};
     }
 
     bool OnReportDelivered(bool start, bool back, TimePoint now)
@@ -69,6 +86,7 @@ class StreamMenuButtons
 
   private:
     bool suppress_ = false;
+    bool stats_ = false;
     bool plus_was_down_ = false;
     bool minus_was_down_ = false;
     bool plus_long_ = false;

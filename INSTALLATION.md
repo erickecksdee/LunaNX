@@ -59,13 +59,15 @@ page or in device notifications because the current connection uses that compati
 
 Select a cover with the controller or by touching it. Swipe horizontally to browse games and
 change pages. Tap **PLAY** or press controller **A** to launch; touching a cover only selects
-it. To leave a game, press **ZL + ZR + −** together.
+it. To leave a game, hold **+ and −** together for 5 seconds. Pressed briefly, **+ and −** open
+the on-screen keyboard over the game; in the library, they open the search with the same
+keyboard (**+** searches, **−** closes).
 
 A USB keyboard and mouse plugged into the console or the dock also work in game, as on Luna's
 website. Keys follow their place on a US QWERTY keyboard. **Ctrl + Alt + Shift + Q** leaves the
 game.
 
-During a game, press **+ and − together** to show or hide battery level, estimated remaining
+During a game, press **L + R + −** together to show or hide battery level, estimated remaining
 battery life, the time, actual stream bitrate and FPS. An autonomy estimate appears after
 sufficient discharge has been measured; while charging, the charging status is shown.
 

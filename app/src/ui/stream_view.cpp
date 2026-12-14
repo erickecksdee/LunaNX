@@ -126,12 +126,10 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     const auto now = std::chrono::steady_clock::now();
     const auto phase = session_->phase();
 
-    // Quitter : ZL + ZR + Moins à tout moment ; B suffit tant que le jeu n'a pas démarré.
-    const bool exit_combo = state.buttons[brls::BUTTON_LT] && state.buttons[brls::BUTTON_RT] &&
-                            state.buttons[brls::BUTTON_BACK] && !state.buttons[brls::BUTTON_START];
+    // Quitter : + et − gardés 5 secondes (plus bas) ; B suffit tant que le jeu n'a pas démarré.
     const bool not_playing = phase != LunaStreamSession::Phase::Streaming &&
                              phase != LunaStreamSession::Phase::Connecting;
-    if (exit_combo || (not_playing && state.buttons[brls::BUTTON_B]))
+    if (not_playing && state.buttons[brls::BUTTON_B])
     {
         Exit();
         return;
@@ -148,6 +146,18 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     if (phase != LunaStreamSession::Phase::Streaming && phase != LunaStreamSession::Phase::Connecting)
         return;
 
+    // + et − gardés 5 secondes : quitter la partie (relâchés avant, le clavier).
+    // Jamais envoyés au jeu ensemble (le clavier, sinon StreamMenuButtons).
+    const bool pair = state.buttons[brls::BUTTON_START] && state.buttons[brls::BUTTON_BACK];
+    if (pair && !pair_held_)
+        pair_since_ = now;
+    pair_held_ = pair;
+    if (pair && now - pair_since_ >= ui::kLeaveHold)
+    {
+        Exit();
+        return;
+    }
+
     // Clavier et souris USB (sur la console ou le dock), en plus de la manette.
     if (keyboard_mouse_.Poll(*session_))
     {
@@ -158,13 +168,15 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     // de l'app ne s'affiche que pour une souris libre.
     brls::Application::getPlatform()->getInputManager()->setPointerLock(session_->pointer_relative());
 
-    // L + ZL + R + ZR : le clavier, pour un nom ou un message dans le jeu (réglage
-    // « Clavier virtuel » ; coupé, la combinaison va au jeu).
+    // + et − pressés brièvement : le clavier, pour un nom ou un message dans le jeu
+    // (réglage « Clavier virtuel » ; coupé, la combinaison ne fait que quitter).
     SendTypedKeys(now);
     if (UpdateGameKeyboard(state, now))
         return;
 
-    const auto menu = menu_buttons_.Update(state.buttons[brls::BUTTON_START], state.buttons[brls::BUTTON_BACK], now);
+    // L + R + − : les infos (LB + RB + View dans LunaONE).
+    const auto menu = menu_buttons_.Update(state.buttons[brls::BUTTON_START], state.buttons[brls::BUTTON_BACK],
+                                           state.buttons[brls::BUTTON_LB], state.buttons[brls::BUTTON_RB], now);
     if (menu.toggle_stats)
         show_quick_stats_ = !show_quick_stats_;
 
@@ -178,8 +190,8 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     if (menu.back) pad.buttons |= input::kBack;
     if (state.buttons[brls::BUTTON_LSB]) pad.buttons |= input::kLeftThumb;
     if (state.buttons[brls::BUTTON_RSB]) pad.buttons |= input::kRightThumb;
-    if (state.buttons[brls::BUTTON_LB]) pad.buttons |= input::kLeftShoulder;
-    if (state.buttons[brls::BUTTON_RB]) pad.buttons |= input::kRightShoulder;
+    if (state.buttons[brls::BUTTON_LB] && !menu.hold_shoulders) pad.buttons |= input::kLeftShoulder;
+    if (state.buttons[brls::BUTTON_RB] && !menu.hold_shoulders) pad.buttons |= input::kRightShoulder;
     pad.buttons |= MapFaceButtons(controller_layout_,
                                          state.buttons[brls::BUTTON_A], state.buttons[brls::BUTTON_B],
                                          state.buttons[brls::BUTTON_X], state.buttons[brls::BUTTON_Y]);
@@ -578,7 +590,7 @@ void StreamView::DrawStatus(NVGcontext* vg, float x, float y, float width, float
                  session_->status_text().c_str(), nullptr);
 
     const std::string hint = Tr(failed || ended ? "B : retour à la bibliothèque"
-                                : phase == LunaStreamSession::Phase::Connecting ? "ZL + ZR + Moins : quitter"
+                                : phase == LunaStreamSession::Phase::Connecting ? "+ et − (5 s) : quitter"
                                                                                  : "B : annuler");
     DrawCenteredText(vg, cx, y + height - 40, 18, nvgRGB(130, 134, 145), hint);
 }
