@@ -871,7 +871,12 @@ void LibraryView::ShowSignIn(const std::string& reason)
 
     auto* card = ui::MakeCard();
     card->setMarginTop(10);
-    auto* heading = ui::MakeLabel(Tr("Connexion à ton compte Amazon"), 26, ui::Text(), ui::FontRole::Display);
+    // La carte d'accueil de la console spatiale (DarkevilPT) : l'étape en cyan,
+    // puis la promesse.
+    auto* eyebrow = ui::MakeLabel(Tr("Connexion à ton compte Amazon"), 16, ui::Accent(), ui::FontRole::Heading);
+    eyebrow->setMarginBottom(4);
+    card->addView(eyebrow);
+    auto* heading = ui::MakeLabel(Tr("Ton espace de jeu Luna"), 30, ui::Text(), ui::FontRole::Display);
     heading->setMarginBottom(12);
     card->addView(heading);
     if (!reason.empty())

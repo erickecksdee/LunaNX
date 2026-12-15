@@ -11,10 +11,12 @@ LUNANX_SOURCE_ORIGIN(u842f071c0ad701711f55, "842f071c0ad701711f55")
 
 
 #ifdef __SWITCH__
+#include <dirent.h>
 #include <sys/stat.h>
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdint>
@@ -46,6 +48,10 @@ constexpr size_t kMemoryCacheLimit = 16 * 1024 * 1024;
 #endif
 constexpr size_t kMaximumCachedImageSize = 6 * 1024 * 1024;
 constexpr int kImageWorkerCount = 3;
+// Sur la carte SD, le cache garde les images les plus récentes : au-delà de
+// 300 Mo ou de 1 500 fichiers, les plus anciennes partent, une fois par lancement.
+constexpr std::uint64_t kDiskCacheLimit = 300ull * 1024 * 1024;
+constexpr std::size_t kDiskCacheFiles = 1500;
 #ifdef __SWITCH2__
 // L'interface est dessinée en 1080p (ou plus en mode TV) : images 1,5 fois plus larges.
 constexpr int kAvatarWidth = 144;
@@ -259,6 +265,63 @@ void WriteCachedImage(const std::string& path, const std::string& data)
         std::remove(temporary_path.c_str());
 }
 
+void PruneImageCache()
+{
+#ifdef __SWITCH__
+    // One worker sorts the folder; the others keep loading meanwhile.
+    static std::atomic_bool started {false};
+    if (started.exchange(true))
+        return;
+    [] {
+        const std::string folder = "sdmc:/switch/LunaNX/cache/images";
+        DIR* directory = opendir(folder.c_str());
+        if (!directory)
+            return;
+        struct Entry
+        {
+            std::string path;
+            time_t time;
+            std::uint64_t size;
+        };
+        std::vector<Entry> entries;
+        std::uint64_t total = 0;
+        while (const dirent* item = readdir(directory))
+        {
+            const std::string name = item->d_name;
+            if (name == "." || name == "..")
+                continue;
+            const std::string path = folder + "/" + name;
+            struct stat info {};
+            if (stat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode))
+                continue;
+            // Une écriture interrompue : jamais relue.
+            if (name.size() > 4 && name.compare(name.size() - 4, 4, ".tmp") == 0)
+            {
+                std::remove(path.c_str());
+                continue;
+            }
+            entries.push_back({path, info.st_mtime, static_cast<std::uint64_t>(info.st_size)});
+            total += static_cast<std::uint64_t>(info.st_size);
+        }
+        closedir(directory);
+        if (total <= kDiskCacheLimit && entries.size() <= kDiskCacheFiles)
+            return;
+        std::sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.time < b.time; });
+        std::size_t count = entries.size();
+        for (const auto& entry : entries)
+        {
+            if (total <= kDiskCacheLimit * 3 / 4 && count <= kDiskCacheFiles * 3 / 4)
+                break;
+            if (std::remove(entry.path.c_str()) == 0)
+            {
+                total -= entry.size;
+                --count;
+            }
+        }
+    }();
+#endif
+}
+
 class ImageLoader
 {
   public:
@@ -455,6 +518,7 @@ class ImageLoader
 
     void WorkerLoop()
     {
+        PruneImageCache();
         while (true)
         {
             QueueEntry entry;

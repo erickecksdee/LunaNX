@@ -260,7 +260,7 @@ void ConsoleButton::draw(NVGcontext* vg, float x, float y, float w, float h, brl
     nvgBeginPath(vg);
     nvgRoundedRect(vg, x, y, w, h, radius);
     if (primary_)
-        nvgFillPaint(vg, nvgLinearGradient(vg, x, y, x + w, y + h, Text(), nvgRGB(232, 226, 255)));
+        nvgFillPaint(vg, nvgLinearGradient(vg, x, y, x + w, y + h, Text(), nvgRGB(214, 246, 255)));
     else
         nvgFillColor(vg, Opacity(active_ ? RaisedFocus() : Raised(), 0.88f));
     nvgFill(vg);
@@ -427,6 +427,57 @@ void DynamicBackdrop::Select(const std::string& url)
     waiting_ = true;
 }
 
+// Le papier peint spatial de DarkevilPT, immobile : nébuleuses, orbites et
+// étoiles par-dessus le voile ; le même ciel quelle que soit la taille.
+static void DrawSpace(NVGcontext* vg, float x, float y, float w, float h)
+{
+    const float diagonal = std::min(w, h);
+    struct Cloud
+    {
+        float x, y, diameter;
+        NVGcolor colour;
+    };
+    const Cloud clouds[] = {{-.05f, -.28f, .95f, nvgRGBA(123, 92, 255, 40)}, {.82f, -.1f, .6f, nvgRGBA(47, 109, 255, 32)},
+                            {.18f, .82f, .85f, nvgRGBA(46, 200, 255, 26)}, {1.05f, .62f, .5f, nvgRGBA(111, 224, 255, 28)}};
+    for (const auto& cloud : clouds)
+    {
+        const float cx = x + cloud.x * w, cy = y + cloud.y * h, radius = cloud.diameter * diagonal * .62f;
+        NVGcolor clear = cloud.colour;
+        clear.a = 0;
+        nvgBeginPath(vg);
+        nvgRect(vg, x, y, w, h);
+        nvgFillPaint(vg, nvgRadialGradient(vg, cx, cy, 0, radius, cloud.colour, clear));
+        nvgFill(vg);
+    }
+    for (int i = 0; i < 3; ++i)
+    {
+        nvgBeginPath(vg);
+        nvgCircle(vg, x + w * .82f, y + h * .22f, diagonal * (.22f + i * .11f));
+        nvgStrokeColor(vg, nvgRGBA(143, 214, 255, static_cast<unsigned char>(30 + 10 * i)));
+        nvgStrokeWidth(vg, 1);
+        nvgStroke(vg);
+    }
+    const auto mix = [](std::uint32_t value) {
+        value ^= value >> 16;
+        value *= 0x7feb352dU;
+        value ^= value >> 15;
+        value *= 0x846ca68bU;
+        value ^= value >> 16;
+        return value;
+    };
+    const auto unit = [&](std::uint32_t seed) { return (mix(seed) & 0xffffff) / 16777216.f; };
+    const int count = std::clamp(static_cast<int>(w * h / 12000), 40, 140);
+    for (int i = 0; i < count; ++i)
+    {
+        const int layer = i % 3;
+        nvgBeginPath(vg);
+        nvgCircle(vg, x + unit(i * 6 + 1) * w, y + unit(i * 6 + 2) * h, .6f + layer * .25f);
+        nvgFillColor(vg, nvgRGBA(layer == 2 ? 217 : 207, layer == 2 ? 244 : 227, 255,
+                                 static_cast<unsigned char>(64 + 140 * unit(i * 6 + 4))));
+        nvgFill(vg);
+    }
+}
+
 void DynamicBackdrop::Draw(NVGcontext* vg, float x, float y, float w, float h)
 {
     nvgSave(vg);
@@ -454,17 +505,19 @@ void DynamicBackdrop::Draw(NVGcontext* vg, float x, float y, float w, float h)
     // Voile sombre : couleurs d'origine gardées, texte lisible en bas et en haut.
     nvgBeginPath(vg);
     nvgRect(vg, x, y, w, h);
-    nvgFillColor(vg, nvgRGBA(6, 4, 16, 96));
+    nvgFillColor(vg, nvgRGBA(4, 8, 20, 96));
     nvgFill(vg);
     nvgBeginPath(vg);
     nvgRect(vg, x, y, w, h);
-    nvgFillPaint(vg, nvgLinearGradient(vg, x, y + h * 0.30f, x, y + h, nvgRGBA(6, 4, 16, 0),
-                                       nvgRGBA(6, 4, 16, 248)));
+    nvgFillPaint(vg, nvgLinearGradient(vg, x, y + h * 0.30f, x, y + h, nvgRGBA(4, 8, 20, 0),
+                                       nvgRGBA(4, 8, 20, 248)));
     nvgFill(vg);
     nvgBeginPath(vg);
     nvgRect(vg, x, y, w, h * 0.26f);
-    nvgFillPaint(vg, nvgLinearGradient(vg, x, y, x, y + h * 0.26f, nvgRGBA(6, 4, 16, 190), nvgRGBA(6, 4, 16, 0)));
+    nvgFillPaint(vg, nvgLinearGradient(vg, x, y, x, y + h * 0.26f, nvgRGBA(4, 8, 20, 190), nvgRGBA(4, 8, 20, 0)));
     nvgFill(vg);
+
+    DrawSpace(vg, x, y, w, h);
 
     if (transitioning_ && mix >= 0.999f)
     {

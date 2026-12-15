@@ -6,6 +6,6 @@
 namespace lunanx
 {
 
-constexpr const char* kAppVersion = "4.4.0";
+constexpr const char* kAppVersion = "5.0.0";
 
 } // namespace lunanx

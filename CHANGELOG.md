@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.0.0 — 2026-12-15
+
+- **The design of LunaONE 2.0, by DarkevilPT** ([fork](https://github.com/DarkevilPT/LunaONE)):
+  the space console's palette in `ui/theme.hpp` (navy glass, ion cyan, amber for Luna Premium),
+  cards edged in cyan, and a still space wallpaper over the selected game's artwork
+  (`DrawSpace` in `console_widgets.cpp`: nebula clouds, orbits and stars, the same sky at any
+  size).
+- **Sign-in:** the card opens on the welcome title of LunaONE 2.0, « Ton espace de jeu Luna »,
+  under the step in cyan.
+- **Image cache on the SD card trimmed:** `sdmc:/switch/LunaNX/cache/images` kept growing; once
+  per launch, one image worker now removes the oldest files past 300 MB or 1,500 files (down to
+  three quarters) and the leftovers of interrupted writes, while the others keep loading.
+- **Settings › Interface design: DarkevilPT.** Two new texts in the ten languages.
+
 ## v4.4.0 — 2026-12-15
 
 - **− combinations for controllers without sticks**, as in LunaONE V1.8 and NxNow

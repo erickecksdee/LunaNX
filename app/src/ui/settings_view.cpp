@@ -416,6 +416,12 @@ SettingsView::SettingsView(std::function<void()> on_signed_out)
     });
     list->addView(origin);
 
+    // DarkevilPT a dessiné la console spatiale de LunaONE 2.0, reprise ici.
+    auto* design = new brls::DetailCell();
+    design->setText(Tr("Design de l’interface"));
+    design->setDetailText("DarkevilPT");
+    list->addView(design);
+
     auto* about = new brls::Label();
     about->setText(TrFormat("LunaNX {} · par KazaR-RooT · licence GPL-3.0\nClient non officiel, sans lien "
                             "avec Amazon ni Nintendo.\nQuitter une partie : + et − (5 s) · clavier : + et − · infos : L + R + −.",

@@ -1,7 +1,7 @@
-# LunaNX 4.4.0 — Shortcuts for controllers without sticks
+# LunaNX 5.0.0 — The new design
 
-LunaNX 4.4.0 brings the − combinations of LunaONE V1.8 and NxNow, and the A/B/X/Y setting to
-LunaNX's own menus. Created by **KazaR-RooT**.
+LunaNX 5.0.0 takes the new look of LunaONE 2.0, designed by **DarkevilPT**: a console in deep
+space, with navy glass and ion-cyan light. Created by **KazaR-RooT**.
 
 ## Which file?
 
@@ -13,24 +13,21 @@ library (libounce) and draws with Vulkan instead of deko3d.
 
 ## New
 
-Three new rows in **Settings**, off by default. They work in game only, and **−** pressed
-alone still reaches the game.
+- **The space console's colours** everywhere in LunaNX: deep navy instead of violet, ion cyan
+  for the focus and the buttons, amber for Luna Premium. The cards have a cyan edge.
+- **A starry sky behind the library**: nebula clouds, orbits and stars over the selected
+  game's artwork.
+- **A new sign-in card**, with the welcome title of LunaONE 2.0: « Your Luna play space ».
+- **Covers on the SD card stay tidy.** LunaNX keeps the covers it downloads in
+  **sdmc:/switch/LunaNX/cache/images**, so the library shows at once on the next launch; that
+  folder now stops growing: past 300 MB, the oldest pictures go.
+- **Settings › Interface design: DarkevilPT.**
 
-- **− + A / B / X / Y: the right stick.** Hold **−** and press **X**, **B**, **Y** or **A**: the
-  right stick goes up, down, left or right, toward the button's place. Two buttons side by side
-  make a diagonal. It moves the camera with a controller that has no right stick.
-- **− + L / R: L3 / R3**, the stick clicks.
-- **− + D-pad: the D-pad**, while **D-pad as left stick** is on, for a menu or a map.
-- **Xbox position also swaps the menus.** With **Settings › A/B/X/Y buttons › Xbox position**,
-  LunaNX's menus and the purple keyboard follow the game: **B** confirms and **A** goes back,
-  **Y** does what X did. The keyboard's legend names those buttons.
+All the controls of 4.4.0 stay the same: **+ and −** for the keyboard (held 5 seconds, leave
+the game), **L + R + −** for the info, and the **−** combinations.
 
-A quick **−** goes to the game when it is let go; held longer than 0.4 seconds, or with another
-button, it goes as it is. **+ and −** stay the keyboard (held 5 seconds, leave the game), and
-**L + R + −** the info.
-
-LunaONE V1.8 has the same shortcuts on every platform, with View (Xbox), Share (PlayStation) or
-SELECT (Anbernic handhelds) as Select.
+LunaONE 2.0 has the same design on Mac, Windows, Linux, FreeBSD, iPhone, iPad, Android,
+Google TV and Anbernic handhelds.
 
 ## Install or update
 

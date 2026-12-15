@@ -135,8 +135,8 @@ brls::Box* MakeCard()
     auto* card = new brls::Box(brls::Axis::COLUMN);
     card->setPadding(30, 36, 30, 36);
     card->setCornerRadius(18);
-    card->setBorderThickness(1);
-    card->setBorderColor(Rule());
+    card->setBorderThickness(1.5f);
+    card->setBorderColor(Opacity(Accent(), 0.45f));
     card->setBackgroundColor(Opacity(Raised(), 0.94f));
     return card;
 }

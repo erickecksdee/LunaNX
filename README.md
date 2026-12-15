@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 4.4.0 logo">
+  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 5.0.0 logo">
 </p>
 
-<h1 align="center">LunaNX 4.4.0</h1>
+<h1 align="center">LunaNX 5.0.0</h1>
 <p align="center"><strong>Amazon Luna cloud gaming on Nintendo Switch and Switch 2</strong></p>
 
 <p align="center">
-  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v4.4.0"><img src="https://img.shields.io/badge/release-v4.4.0-8955ff" alt="Release v4.4.0"></a>
+  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v5.0.0"><img src="https://img.shields.io/badge/release-v5.0.0-6fe3ff" alt="Release v5.0.0"></a>
   <img src="https://img.shields.io/badge/platform-Switch%20%7C%20Switch%202%20Homebrew-e60012" alt="Nintendo Switch and Switch 2 homebrew">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 license"></a>
 </p>
@@ -17,7 +17,7 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 
 **Created by KazaR-RooT.** This is the official LunaNX repository.
 
-**[Download LunaNX 4.4.0](https://github.com/kazar-root/LunaNX/releases/tag/v4.4.0)** ·
+**[Download LunaNX 5.0.0](https://github.com/kazar-root/LunaNX/releases/tag/v5.0.0)** ·
 [Installation guide](INSTALLATION.md) · [Release notes](RELEASE_NOTES.md) · [Report an issue](https://github.com/kazar-root/LunaNX/issues)
 
 > LunaNX is an unofficial community project, independent of Amazon and Nintendo. You need
@@ -28,6 +28,21 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 **You can even play Warhammer 40,000: Space Marine 2 on the Switch with LunaNX, since December 4, 2026.**
 
 ![Warhammer 40,000: Space Marine 2 in the LunaNX library on a Nintendo Switch](docs/screenshots/v3/space-marine-2.jpg)
+
+## What's new in 5.0.0
+
+The new design of [LunaONE V2.0](https://github.com/kazar-root/LunaONE/releases/tag/V2.0), by
+**[DarkevilPT](https://github.com/DarkevilPT)**: a console in deep space.
+
+- **The space console's colours**: deep navy glass, ion cyan for the focus and the buttons,
+  amber for Luna Premium, cards with a cyan edge.
+- **A starry sky behind the library**: nebula clouds, orbits and stars over the selected
+  game's artwork.
+- **A new sign-in card**, with the welcome title « Your Luna play space ».
+- **Covers on the SD card stay tidy**: LunaNX already kept them in
+  `sdmc:/switch/LunaNX/cache/images`; past 300 MB, the oldest now go.
+
+The controls do not change.
 
 ## What's new in 4.4.0
 
@@ -342,6 +357,8 @@ notices when sharing the project. Dependencies retain their own authors and lice
 
 Thanks to Zak Thompson for the Nintendo Switch 2 port
 ([pull request #7](https://github.com/kazar-root/LunaNX/pull/7)).
+
+The 5.0.0 design comes from LunaONE 2.0's, by **[DarkevilPT](https://github.com/DarkevilPT)**.
 
 Thanks to devkitPro, libnx, deko3d, Borealis, libpeer, FFmpeg and averne's NVTEGRA branch,
 Moonlight-Switch, OpenNOW-Switch, Mbed TLS, libsrtp, usrsctp, curl, Jansson and the other

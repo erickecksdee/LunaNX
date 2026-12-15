@@ -10,17 +10,18 @@
 namespace lunanx::ui
 {
 
-// Palette LunaNX : fond nuit, violet Luna, or réservé à Luna Premium.
-inline NVGcolor Ground() { return nvgRGB(10, 8, 22); }
-inline NVGcolor Raised() { return nvgRGB(25, 20, 44); }
-inline NVGcolor RaisedFocus() { return nvgRGB(39, 31, 66); }
-inline NVGcolor Text() { return nvgRGB(255, 255, 255); }
-inline NVGcolor Muted() { return nvgRGB(186, 180, 210); }
-inline NVGcolor Rule() { return nvgRGB(54, 45, 84); }
-inline NVGcolor Accent() { return nvgRGB(150, 120, 255); }
-inline NVGcolor SecondaryAccent() { return nvgRGB(110, 72, 240); }
-inline NVGcolor Premium() { return nvgRGB(255, 196, 77); }
-inline NVGcolor Included() { return nvgRGB(120, 222, 170); }
+// Palette LunaNX : la console spatiale de DarkevilPT (LunaONE 2.0), verre bleu
+// nuit et cyan ionique ; l'ambre reste réservé à Luna Premium.
+inline NVGcolor Ground() { return nvgRGB(6, 10, 24); }
+inline NVGcolor Raised() { return nvgRGB(16, 24, 48); }
+inline NVGcolor RaisedFocus() { return nvgRGB(29, 58, 110); }
+inline NVGcolor Text() { return nvgRGB(242, 246, 255); }
+inline NVGcolor Muted() { return nvgRGB(157, 176, 216); }
+inline NVGcolor Rule() { return nvgRGB(38, 58, 100); }
+inline NVGcolor Accent() { return nvgRGB(111, 227, 255); }
+inline NVGcolor SecondaryAccent() { return nvgRGB(61, 111, 227); }
+inline NVGcolor Premium() { return nvgRGB(255, 201, 138); }
+inline NVGcolor Included() { return nvgRGB(110, 240, 200); }
 inline NVGcolor Danger() { return nvgRGB(255, 120, 96); }
 
 NVGcolor Opacity(NVGcolor color, float alpha);
