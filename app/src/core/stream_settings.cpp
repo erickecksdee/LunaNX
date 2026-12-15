@@ -185,6 +185,9 @@ StreamSettings LoadStreamSettings()
     settings.rumble_strength = JsonField(r, "rumble_strength", settings.rumble_strength);
     settings.game_keyboard = JsonBool(r, "game_keyboard", settings.game_keyboard);
     settings.dpad_as_stick = JsonBool(r, "dpad_as_stick", settings.dpad_as_stick);
+    settings.select_stick_clicks = JsonBool(r, "select_stick_clicks", settings.select_stick_clicks);
+    settings.select_dpad = JsonBool(r, "select_dpad", settings.select_dpad);
+    settings.select_face_stick = JsonBool(r, "select_face_stick", settings.select_face_stick);
     settings.deblocking = JsonBool(r, "deblocking", settings.deblocking);
     settings.low_delay = JsonBool(r, "low_latency", settings.low_delay);
     settings.stick_sensitivity = JsonInt(r, "stick_sensitivity", settings.stick_sensitivity);
@@ -220,6 +223,9 @@ bool SaveStreamSettings(const StreamSettings& settings)
     json_object_set_new(r, "rumble_strength", json_string(clean.rumble_strength.c_str()));
     json_object_set_new(r, "game_keyboard", json_boolean(clean.game_keyboard));
     json_object_set_new(r, "dpad_as_stick", json_boolean(clean.dpad_as_stick));
+    json_object_set_new(r, "select_stick_clicks", json_boolean(clean.select_stick_clicks));
+    json_object_set_new(r, "select_dpad", json_boolean(clean.select_dpad));
+    json_object_set_new(r, "select_face_stick", json_boolean(clean.select_face_stick));
     json_object_set_new(r, "deblocking", json_boolean(clean.deblocking));
     json_object_set_new(r, "low_latency", json_boolean(clean.low_delay));
     json_object_set_new(r, "stick_sensitivity", json_integer(clean.stick_sensitivity));

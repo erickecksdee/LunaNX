@@ -36,4 +36,11 @@ inline std::uint16_t MapFaceButtons(
     return buttons;
 }
 
+// « Position Xbox » : le bouton du bas (B sur la Switch) est le A du jeu. Les menus de
+// LunaNX et le clavier violet suivent : B valide et A revient, Y fait ce que fait X.
+inline bool SwapsMenuButtons(const std::string& layout)
+{
+    return layout == "Xbox";
+}
+
 } // namespace lunanx

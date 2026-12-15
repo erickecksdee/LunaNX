@@ -138,8 +138,9 @@ class GameKeyboard
     // Opens or closes it without the chord: « ABC » on a touch screen.
     void Toggle();
     // The hint names the Switch's buttons: A types, B deletes, X space, Y shift,
-    // L3 symbols, + OK, − closes, L / R opacity, ZL / ZR size.
-    GameKeyboardView View() const;
+    // L3 symbols, + OK, − closes, L / R opacity, ZL / ZR size. `swapped`
+    // (« Position Xbox »): B types, A deletes, Y adds a space and X shifts.
+    GameKeyboardView View(bool swapped = false) const;
     // Changes with everything the keyboard shows, so that players redraw it.
     std::uint64_t Revision() const { return revision_; }
 

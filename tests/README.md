@@ -18,6 +18,16 @@ c++ -std=c++20 -Wall -Wextra -Werror -Iapp/src tests/menu_and_metrics_test.cpp -
 /tmp/lunanx-menu-test
 ```
 
+`select_combos_test.cpp` checks the − shortcuts (the same as LunaONE's Select): − + L / R for
+L3 / R3, − + D-pad for the real D-pad while the D-pad is the left stick, − + A / B / X / Y for the
+right stick in the Switch and Xbox positions with its diagonals, − alone sent briefly when let go
+or as it is when held or with another button, and − kept from the game with + or the keyboard:
+
+```sh
+c++ -std=c++20 -Wall -Wextra -Werror -Iapp/src tests/select_combos_test.cpp -o /tmp/lunanx-select-test
+/tmp/lunanx-select-test
+```
+
 `keyboard_mouse_input_test.cpp` checks the keyboard, mouse button, motion, wheel and pointer
 mode acknowledgement messages against the Luna web client's layout, and the parsing of the
 server's pointer mode:

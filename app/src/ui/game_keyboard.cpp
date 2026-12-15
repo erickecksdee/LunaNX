@@ -477,7 +477,7 @@ bool GameKeyboard::Moving() const
     return std::any_of(touches_.begin(), touches_.end(), [](const Touch& touch) { return touch.moving; });
 }
 
-GameKeyboardView GameKeyboard::View() const
+GameKeyboardView GameKeyboard::View(bool swapped) const
 {
     GameKeyboardView view;
     if (!keys_) return view;
@@ -500,8 +500,9 @@ GameKeyboardView GameKeyboard::View() const
     else if (shown_ == Shown::Opacity)
         view.hint = Tr("Opacité du clavier") + "  " + std::to_string(opacity_) + " %";
     else
-        view.hint = "A  " + Tr("Saisir") + "    B  " + Tr("Effacer") + "    X  " + Tr("Espace") + "    Y  " +
-                    Tr("Maj") + "    L3  @#&\n+  " + Tr("Valider") + "    -  " + Tr("Fermer") + "    L / R  " +
+        view.hint = std::string(swapped ? "B" : "A") + "  " + Tr("Saisir") + "    " + (swapped ? "A" : "B") + "  " +
+                    Tr("Effacer") + "    " + (swapped ? "Y" : "X") + "  " + Tr("Espace") + "    " +
+                    (swapped ? "X" : "Y") + "  " + Tr("Maj") + "    L3  @#&\n+  " + Tr("Valider") + "    -  " + Tr("Fermer") + "    L / R  " +
                     Tr("Opacité") + "    ZL / ZR  " + Tr("Taille");
     return view;
 }

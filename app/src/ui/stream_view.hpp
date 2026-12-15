@@ -4,6 +4,7 @@
 #pragma once
 
 #include "input/controller_delivery_policy.hpp"
+#include "input/select_combos.hpp"
 #include "input/stream_menu_buttons.hpp"
 #include "input/luna_input_encoder.hpp"
 #include "luna/luna_client.hpp"
@@ -80,6 +81,8 @@ class StreamView : public brls::Box
     std::chrono::steady_clock::time_point pair_since_ {};
     bool show_quick_stats_ = false;
     input::StreamMenuButtons menu_buttons_;
+    // − + L / R, croix ou A / B / X / Y, quand les réglages les demandent.
+    input::SelectCombos select_combos_;
     StreamRateSampler rates_;
     BatteryEstimate battery_estimate_;
     bool quick_stats_sampled_ = false;

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 4.3.0 logo">
+  <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 4.4.0 logo">
 </p>
 
-<h1 align="center">LunaNX 4.3.0</h1>
+<h1 align="center">LunaNX 4.4.0</h1>
 <p align="center"><strong>Amazon Luna cloud gaming on Nintendo Switch and Switch 2</strong></p>
 
 <p align="center">
-  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v4.3.0"><img src="https://img.shields.io/badge/release-v4.3.0-8955ff" alt="Release v4.3.0"></a>
+  <a href="https://github.com/kazar-root/LunaNX/releases/tag/v4.4.0"><img src="https://img.shields.io/badge/release-v4.4.0-8955ff" alt="Release v4.4.0"></a>
   <img src="https://img.shields.io/badge/platform-Switch%20%7C%20Switch%202%20Homebrew-e60012" alt="Nintendo Switch and Switch 2 homebrew">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 license"></a>
 </p>
@@ -17,7 +17,7 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 
 **Created by KazaR-RooT.** This is the official LunaNX repository.
 
-**[Download LunaNX 4.3.0](https://github.com/kazar-root/LunaNX/releases/tag/v4.3.0)** ·
+**[Download LunaNX 4.4.0](https://github.com/kazar-root/LunaNX/releases/tag/v4.4.0)** ·
 [Installation guide](INSTALLATION.md) · [Release notes](RELEASE_NOTES.md) · [Report an issue](https://github.com/kazar-root/LunaNX/issues)
 
 > LunaNX is an unofficial community project, independent of Amazon and Nintendo. You need
@@ -28,6 +28,25 @@ with Joy-Con, a Pro Controller or the console in handheld mode.
 **You can even play Warhammer 40,000: Space Marine 2 on the Switch with LunaNX, since December 4, 2026.**
 
 ![Warhammer 40,000: Space Marine 2 in the LunaNX library on a Nintendo Switch](docs/screenshots/v3/space-marine-2.jpg)
+
+## What's new in 4.4.0
+
+The shortcuts of [LunaONE V1.8](https://github.com/kazar-root/LunaONE/releases/tag/V1.8) and NxNow
+for controllers without sticks, with **−** as Select. Three new rows in **Settings**, off by
+default; each works in game only, and **−** pressed alone still reaches the game.
+
+- **− + A / B / X / Y: the right stick.** Hold **−** and press **X**, **B**, **Y** or **A**: the
+  right stick goes up, down, left or right, toward the button's place. Two buttons side by side
+  make a diagonal. The button stays the stick until you let it go.
+- **− + L / R: L3 / R3**, the stick clicks.
+- **− + D-pad: the D-pad**, while **D-pad as left stick** is on.
+- **Xbox position also swaps the menus.** With **Settings › A/B/X/Y buttons › Xbox position**,
+  LunaNX's menus and the purple keyboard follow the game: **B** confirms and **A** goes back,
+  **Y** does what X did. The keyboard's legend names those buttons.
+
+A quick **−** goes to the game when it is let go; held longer than 0.4 seconds, or with another
+button, it goes as it is. **+ and −** stay the keyboard (held 5 seconds, leave the game), and
+**L + R + −** the info.
 
 ## What's new in 4.3.0
 

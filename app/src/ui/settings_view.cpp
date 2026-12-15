@@ -9,6 +9,7 @@ LUNANX_SOURCE_ORIGIN(ue71047723d993ab28a3e, "e71047723d993ab28a3e")
 #include "core/i18n.hpp"
 #include "core/runtime_journal.hpp"
 #include "core/update_check.hpp"
+#include "input/controller_layout.hpp"
 #include "luna/amazon_auth.hpp"
 
 #include <algorithm>
@@ -283,6 +284,24 @@ SettingsView::SettingsView(std::function<void()> on_signed_out)
     });
     list->addView(dpad);
 
+    // Les combinaisons avec − pour une manette sans sticks (en jeu seulement ; − seul va
+    // toujours au jeu) : − + L / R cliquent les sticks, − + croix envoie la vraie croix
+    // tant qu'elle pousse le stick gauche, − + A / B / X / Y poussent le stick droit.
+    const std::pair<const char*, bool StreamSettings::*> combos[] = {
+        {"− + L / R : L3 / R3", &StreamSettings::select_stick_clicks},
+        {"− + croix : croix directionnelle", &StreamSettings::select_dpad},
+        {"− + A/B/X/Y : joystick droit", &StreamSettings::select_face_stick},
+    };
+    for (const auto& [title, field] : combos)
+    {
+        auto* combo = new brls::BooleanCell();
+        combo->init(Tr(title), settings_.*field, [this, field = field](bool on) {
+            settings_.*field = on;
+            Save();
+        });
+        list->addView(combo);
+    }
+
     // Portée des sticks envoyés au jeu : moins de 100 %, plus lent et plus précis ;
     // plus de 100 %, plus rapide.
     std::vector<std::string> sensitivity_labels;
@@ -420,6 +439,8 @@ SettingsView::~SettingsView()
 void SettingsView::Save()
 {
     SaveStreamSettings(settings_);
+    // « Position Xbox » inverse aussi A/B et X/Y dans les menus de LunaNX.
+    brls::Application::setSwapInputKeys(SwapsMenuButtons(settings_.controller_layout));
 }
 
 } // namespace lunanx

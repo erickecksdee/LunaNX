@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.4.0 — 2026-12-15
+
+- **− combinations for controllers without sticks**, as in LunaONE V1.8 and NxNow
+  (`input/select_combos.hpp`, shared with LunaONE). Three settings, off by default (JSON keys
+  `select_stick_clicks`, `select_dpad`, `select_face_stick`): **− + L / R** give L3 / R3,
+  **− + D-pad** the real D-pad while **D-pad as left stick** is on, and **− + A / B / X / Y**
+  push the right stick toward the button's place (X up, B down, Y left, A right; two buttons a
+  diagonal). A button pressed with − keeps that job until it is let go. − alone still reaches
+  the game: a short tap once let go, or as it is when held longer than 0.4 s or joined by
+  another button. **+ and −** and **L + R + −** keep − from the game.
+- **Xbox position swaps the menus too** (`brls::Application::setSwapInputKeys`, at start-up and
+  when the setting changes), and the purple keyboard in game and in the search: B types or
+  confirms, A deletes or goes back, Y adds a space, X shifts; the legend names them. The game
+  still reads the buttons as before.
+
 ## v4.3.0 — 2026-12-14
 
 - **Shortcuts of LunaONE V1.7.** **+ and −** pressed briefly open or close the on-screen keyboard

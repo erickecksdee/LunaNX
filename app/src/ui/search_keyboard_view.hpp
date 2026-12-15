@@ -44,6 +44,8 @@ class SearchKeyboardView : public brls::Box
     std::string text_;
     std::function<void(std::string)> done_;
     bool finished_ = false;
+    // « Position Xbox » : B tape et A efface, comme dans les menus.
+    bool swapped_ = false;
     std::array<float, 4> frame_ {};
     std::map<int, std::array<float, 2>> touches_;
     std::set<int> fingers_;

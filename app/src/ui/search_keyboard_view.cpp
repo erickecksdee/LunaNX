@@ -7,6 +7,7 @@ LUNANX_SOURCE_ORIGIN(udfab045e9d43a41a0ee0, "dfab045e9d43a41a0ee0")
 
 #include "core/i18n.hpp"
 #include "core/stream_settings.hpp"
+#include "input/controller_layout.hpp"
 #include "input/luna_input_encoder.hpp"
 #include "ui/keyboard_canvas.hpp"
 #include "ui/theme.hpp"
@@ -33,6 +34,7 @@ SearchKeyboardView::SearchKeyboardView(std::string text, std::function<void(std:
                                  brls::FocusDirection::RIGHT})
         setCustomNavigationRoute(direction, this);
     const auto settings = LoadStreamSettings();
+    swapped_ = SwapsMenuButtons(settings.controller_layout);
     keyboard_.SetLook({settings.keyboard_size, settings.keyboard_opacity, settings.keyboard_x, settings.keyboard_y});
     // Le bouton qui l'a ouvert (A, ou + et −) attend d'être relâché.
     keyboard_.Toggle();
@@ -135,13 +137,14 @@ void SearchKeyboardView::draw(NVGcontext* vg, float x, float y, float width, flo
         brls::ControllerState state {};
         brls::Application::getPlatform()->getInputManager()->updateUnifiedControllerState(&state);
         // Les boutons tels que la Switch les nomme : + valide, − ferme, L / R l'opacité,
-        // ZL / ZR la taille (le clavier les nomme ainsi, quel que soit le réglage des boutons).
+        // ZL / ZR la taille. En « Position Xbox », comme dans les menus, B tape et A efface,
+        // Y ajoute une espace et X les majuscules ; la légende nomme alors ces boutons.
         input::GamepadState keys;
         const std::pair<brls::ControllerButton, std::uint16_t> buttons[] = {
             {brls::BUTTON_UP, input::kDpadUp},     {brls::BUTTON_DOWN, input::kDpadDown},
             {brls::BUTTON_LEFT, input::kDpadLeft}, {brls::BUTTON_RIGHT, input::kDpadRight},
-            {brls::BUTTON_A, input::kA},           {brls::BUTTON_B, input::kB},
-            {brls::BUTTON_X, input::kX},           {brls::BUTTON_Y, input::kY},
+            {brls::BUTTON_A, swapped_ ? input::kB : input::kA}, {brls::BUTTON_B, swapped_ ? input::kA : input::kB},
+            {brls::BUTTON_X, swapped_ ? input::kY : input::kX}, {brls::BUTTON_Y, swapped_ ? input::kX : input::kY},
             {brls::BUTTON_START, input::kStart},   {brls::BUTTON_BACK, input::kBack},
             {brls::BUTTON_LSB, input::kLeftThumb}, {brls::BUTTON_LB, input::kLeftShoulder},
             {brls::BUTTON_RB, input::kRightShoulder}};
@@ -197,7 +200,7 @@ void SearchKeyboardView::draw(NVGcontext* vg, float x, float y, float width, flo
     if (keyboard_.Open())
     {
         frame_ = {x, y, width, height};
-        auto view = keyboard_.View();
+        auto view = keyboard_.View(swapped_);
         view.text = text_;
         nvgSave(vg);
         nvgGlobalAlpha(vg, getAlpha());

@@ -1,7 +1,7 @@
-# LunaNX 4.3.0 — New shortcuts and a purple keyboard for the search
+# LunaNX 4.4.0 — Shortcuts for controllers without sticks
 
-LunaNX 4.3.0 takes the shortcuts of LunaONE V1.7 and brings the purple keyboard of the game to
-the library's search. Created by **KazaR-RooT**.
+LunaNX 4.4.0 brings the − combinations of LunaONE V1.8 and NxNow, and the A/B/X/Y setting to
+LunaNX's own menus. Created by **KazaR-RooT**.
 
 ## Which file?
 
@@ -13,20 +13,24 @@ library (libounce) and draws with Vulkan instead of deko3d.
 
 ## New
 
-- **+ and −, pressed briefly: the on-screen keyboard** over the game (it was
-  **L + ZL + R + ZR**).
-- **+ and −, held for 5 seconds: leave the game** (it was **ZL + ZR + −**).
-  **Ctrl + Alt + Shift + Q** on a USB keyboard still leaves.
-- **L + R + −: the stream's info** (battery, clock, bitrate, FPS).
-- **Search with the purple keyboard.** The **Search** button, or **+ and −** in the library,
-  opens the keyboard over the library: the D-pad or the left stick picks the letters, **A**
-  types, **B** deletes, **X** adds a space, **+** searches and **−** closes. The games found
-  are then chosen straight away with the controller. With **Settings › Virtual keyboard** off,
-  the search uses the Switch's keyboard as before.
+Three new rows in **Settings**, off by default. They work in game only, and **−** pressed
+alone still reaches the game.
 
-LunaONE V1.7 uses the same buttons on every platform: View + Menu and LB + RB + View on an Xbox
-controller or the virtual gamepad, Share + Options and L1 + R1 + Share on PlayStation,
-SELECT + START and L1 + R1 + SELECT on Anbernic handhelds.
+- **− + A / B / X / Y: the right stick.** Hold **−** and press **X**, **B**, **Y** or **A**: the
+  right stick goes up, down, left or right, toward the button's place. Two buttons side by side
+  make a diagonal. It moves the camera with a controller that has no right stick.
+- **− + L / R: L3 / R3**, the stick clicks.
+- **− + D-pad: the D-pad**, while **D-pad as left stick** is on, for a menu or a map.
+- **Xbox position also swaps the menus.** With **Settings › A/B/X/Y buttons › Xbox position**,
+  LunaNX's menus and the purple keyboard follow the game: **B** confirms and **A** goes back,
+  **Y** does what X did. The keyboard's legend names those buttons.
+
+A quick **−** goes to the game when it is let go; held longer than 0.4 seconds, or with another
+button, it goes as it is. **+ and −** stay the keyboard (held 5 seconds, leave the game), and
+**L + R + −** the info.
+
+LunaONE V1.8 has the same shortcuts on every platform, with View (Xbox), Share (PlayStation) or
+SELECT (Anbernic handhelds) as Select.
 
 ## Install or update
 

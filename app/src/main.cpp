@@ -28,6 +28,7 @@ LUNANX_SOURCE_ORIGIN(u4354a4d86b2d7393e3db, "4354a4d86b2d7393e3db")
 #include "core/stream_settings.hpp"
 #include "core/runtime_journal.hpp"
 #include "core/provenance.hpp"
+#include "input/controller_layout.hpp"
 #include "shortcuts/home_shortcuts.hpp"
 #include "ui/cover_image_cache.hpp"
 #include "ui/library_view.hpp"
@@ -104,6 +105,8 @@ int main(int argc, char* argv[])
         // Plus sert de bouton Start en jeu : on désactive la sortie globale de Borealis.
         brls::Application::setGlobalQuit(false);
         brls::Application::setFPSStatus(false);
+        // « Position Xbox » inverse aussi A/B et X/Y dans les menus (comme NxNow).
+        brls::Application::setSwapInputKeys(lunanx::SwapsMenuButtons(lunanx::LoadStreamSettings().controller_layout));
         brls::Application::pushActivity(new lunanx::LibraryActivity(new lunanx::LibraryView()),
                                         brls::TransitionAnimation::FADE);
 

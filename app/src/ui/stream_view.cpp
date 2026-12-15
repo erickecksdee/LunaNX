@@ -180,23 +180,53 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     if (menu.toggle_stats)
         show_quick_stats_ = !show_quick_stats_;
 
+    // Les combinaisons avec − des réglages, pour une manette sans sticks (comme NxNow) :
+    // − + L / R cliquent les sticks, − + croix envoie la vraie croix tant qu'elle pousse le
+    // stick gauche, − + A / B / X / Y poussent le stick droit vers la place du bouton.
+    // Elles lisent les boutons tels que la Switch les nomme ; − seul va toujours au jeu.
+    const auto& settings = session_->settings();
+    const input::SelectComboOptions combo_options {settings.select_stick_clicks,
+                                                   settings.select_dpad && settings.dpad_as_stick,
+                                                   settings.select_face_stick};
+    input::GamepadState raw;
+    const std::pair<brls::ControllerButton, std::uint16_t> raw_buttons[] = {
+        {brls::BUTTON_UP, input::kDpadUp},     {brls::BUTTON_DOWN, input::kDpadDown},
+        {brls::BUTTON_LEFT, input::kDpadLeft}, {brls::BUTTON_RIGHT, input::kDpadRight},
+        {brls::BUTTON_START, input::kStart},   {brls::BUTTON_BACK, input::kBack},
+        {brls::BUTTON_LSB, input::kLeftThumb}, {brls::BUTTON_RSB, input::kRightThumb},
+        {brls::BUTTON_LB, input::kLeftShoulder}, {brls::BUTTON_RB, input::kRightShoulder},
+        {brls::BUTTON_A, input::kA},           {brls::BUTTON_B, input::kB},
+        {brls::BUTTON_X, input::kX},           {brls::BUTTON_Y, input::kY}};
+    for (const auto& [button, bit] : raw_buttons)
+        if (state.buttons[button])
+            raw.buttons |= bit;
+    raw.left_trigger = state.buttons[brls::BUTTON_LT] ? 0xff : 0x00;
+    raw.right_trigger = state.buttons[brls::BUTTON_RT] ? 0xff : 0x00;
+    const auto combos = select_combos_.Update(raw, combo_options, now, input::FaceLayout::Nintendo);
+    // L + R + − : − appartient aux infos jusqu'à son relâchement.
+    if (menu.hold_shoulders)
+        select_combos_.Swallow();
+    const auto held = combos.state.buttons;
+
     input::GamepadState pad;
-    if (state.buttons[brls::BUTTON_UP]) pad.buttons |= input::kDpadUp;
-    if (state.buttons[brls::BUTTON_DOWN]) pad.buttons |= input::kDpadDown;
-    if (state.buttons[brls::BUTTON_LEFT]) pad.buttons |= input::kDpadLeft;
-    if (state.buttons[brls::BUTTON_RIGHT]) pad.buttons |= input::kDpadRight;
+    pad.buttons |= held & (input::kDpadUp | input::kDpadDown | input::kDpadLeft | input::kDpadRight);
     if (menu.start) pad.buttons |= input::kStart;
     if (menu.guide) pad.buttons |= input::kGuide;
-    if (menu.back) pad.buttons |= input::kBack;
-    if (state.buttons[brls::BUTTON_LSB]) pad.buttons |= input::kLeftThumb;
-    if (state.buttons[brls::BUTTON_RSB]) pad.buttons |= input::kRightThumb;
-    if (state.buttons[brls::BUTTON_LB] && !menu.hold_shoulders) pad.buttons |= input::kLeftShoulder;
-    if (state.buttons[brls::BUTTON_RB] && !menu.hold_shoulders) pad.buttons |= input::kRightShoulder;
-    pad.buttons |= MapFaceButtons(controller_layout_,
-                                         state.buttons[brls::BUTTON_A], state.buttons[brls::BUTTON_B],
-                                         state.buttons[brls::BUTTON_X], state.buttons[brls::BUTTON_Y]);
-    pad.left_trigger = state.buttons[brls::BUTTON_LT] ? 0xff : 0x00;
-    pad.right_trigger = state.buttons[brls::BUTTON_RT] ? 0xff : 0x00;
+    if (combo_options.Any() ? (held & input::kBack) && !menu.hold_shoulders : menu.back)
+        pad.buttons |= input::kBack;
+    // L3 / R3 : le stick cliqué, ou L / R pressés avec − (hors des infos).
+    const auto click = [&](std::uint16_t bit, brls::ControllerButton button) {
+        if ((held & bit) && (state.buttons[button] || !menu.hold_shoulders))
+            pad.buttons |= bit;
+    };
+    click(input::kLeftThumb, brls::BUTTON_LSB);
+    click(input::kRightThumb, brls::BUTTON_RSB);
+    if ((held & input::kLeftShoulder) && !menu.hold_shoulders) pad.buttons |= input::kLeftShoulder;
+    if ((held & input::kRightShoulder) && !menu.hold_shoulders) pad.buttons |= input::kRightShoulder;
+    pad.buttons |= MapFaceButtons(controller_layout_, held & input::kA, held & input::kB, held & input::kX,
+                                  held & input::kY);
+    pad.left_trigger = raw.left_trigger;
+    pad.right_trigger = raw.right_trigger;
 
     float lx = state.axes[brls::LEFT_X];
     float ly = state.axes[brls::LEFT_Y];
@@ -214,8 +244,11 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     // La croix envoie ses flèches ; elle ne pousse le stick gauche que si le réglage
     // « Croix directionnelle comme joystick gauche » est activé (jusqu'à 3.1.3, elle
     // poussait toujours aussi le stick, ce qui gênait les jeux qui distinguent les deux).
-    if (session_->settings().dpad_as_stick)
+    // − + croix : la vraie croix, le temps de l'appui.
+    if (settings.dpad_as_stick && !combos.dpad_buttons)
         pad = input::DpadAsLeftStick(pad);
+    // − + A / B / X / Y : le stick droit poussé jusqu'au bord (deux boutons voisins : la diagonale).
+    pad = input::PushRightStick(pad, combos.right_x, combos.right_y);
 
     // Envoi à chaque changement, plus un rappel toutes les 100 ms.
     const bool changed = !state_sent_ || pad != last_state_;
@@ -246,14 +279,16 @@ bool StreamView::UpdateGameKeyboard(const brls::ControllerState& state, std::chr
         return false;
     }
     // Les boutons de la Switch tels qu'ils sont nommés : A tape, B efface, X espace,
-    // Y majuscule, L3 les symboles, + valide, − ferme, L / R l'opacité, ZL / ZR la taille
-    // (le clavier les nomme ainsi, quel que soit le réglage des boutons).
+    // Y majuscule, L3 les symboles, + valide, − ferme, L / R l'opacité, ZL / ZR la taille.
+    // En « Position Xbox », comme dans les menus, B tape et A efface, Y ajoute une espace
+    // et X les majuscules ; la légende du clavier nomme alors ces boutons.
+    const bool swapped = SwapsMenuButtons(controller_layout_);
     input::GamepadState keys;
     const std::pair<brls::ControllerButton, std::uint16_t> buttons[] = {
         {brls::BUTTON_UP, input::kDpadUp},     {brls::BUTTON_DOWN, input::kDpadDown},
         {brls::BUTTON_LEFT, input::kDpadLeft}, {brls::BUTTON_RIGHT, input::kDpadRight},
-        {brls::BUTTON_A, input::kA},           {brls::BUTTON_B, input::kB},
-        {brls::BUTTON_X, input::kX},           {brls::BUTTON_Y, input::kY},
+        {brls::BUTTON_A, swapped ? input::kB : input::kA}, {brls::BUTTON_B, swapped ? input::kA : input::kB},
+        {brls::BUTTON_X, swapped ? input::kY : input::kX}, {brls::BUTTON_Y, swapped ? input::kX : input::kY},
         {brls::BUTTON_START, input::kStart},   {brls::BUTTON_BACK, input::kBack},
         {brls::BUTTON_LSB, input::kLeftThumb}, {brls::BUTTON_LB, input::kLeftShoulder},
         {brls::BUTTON_RB, input::kRightShoulder}};
@@ -275,6 +310,8 @@ bool StreamView::UpdateGameKeyboard(const brls::ControllerState& state, std::chr
         SaveKeyboardLook();
     if (!captured && !keyboard_.Open())
         return false;
+    // Le clavier a la manette : − et les combinaisons repartent de zéro après lui.
+    select_combos_ = {};
     if ((!state_sent_ || last_state_ != input::GamepadState {} || now - last_report_at_ >= std::chrono::milliseconds(100)) &&
         session_->send_gamepad({}))
     {
@@ -474,7 +511,7 @@ void StreamView::DrawGameKeyboard(NVGcontext* vg, float x, float y, float width,
     keyboard_frame_ = {x, y, width, height};
     nvgSave(vg);
     ui::KeyboardCanvas canvas(vg, x, y, ui::Font(ui::FontRole::Medium));
-    ui::PaintGameKeyboard(canvas, keyboard_.View(), width, height);
+    ui::PaintGameKeyboard(canvas, keyboard_.View(SwapsMenuButtons(controller_layout_)), width, height);
     nvgRestore(vg);
 }
 

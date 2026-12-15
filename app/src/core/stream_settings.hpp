@@ -54,6 +54,12 @@ struct StreamSettings
     bool game_keyboard = true;
     // La croix directionnelle pousse le stick gauche au lieu d'envoyer ses flèches.
     bool dpad_as_stick = false;
+    // Les combinaisons avec − pour les manettes sans sticks, en jeu (input/select_combos.hpp) :
+    // − + L / R cliquent les sticks (L3 / R3), − + croix envoie la vraie croix tant qu'elle
+    // est le stick gauche, et − + A / B / X / Y poussent le stick droit. Désactivées au départ.
+    bool select_stick_clicks = false;
+    bool select_dpad = false;
+    bool select_face_stick = false;
     // Optimisation vidéo, activée par défaut depuis 4.1.0 : le filtre de déblocage
     // (le décodeur logiciel ne le saute plus) et le mode faible latence (chaque image
     // décodée dès son arrivée, sur des fils par tranches plutôt que par images).
