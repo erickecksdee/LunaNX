@@ -137,7 +137,7 @@ inline GamepadState GyroAsRightStick(GamepadState state, const GyroTurn& turn, i
         x *= wanted / push;
         y *= wanted / push;
     }
-    const auto add = [](std::int16_t axis, float amount) {
+    const auto add = [kMax](std::int16_t axis, float amount) {
         const float sum = static_cast<float>(axis) + amount * kMax;
         return static_cast<std::int16_t>(std::lround(std::clamp(sum, -kMax, kMax)));
     };
