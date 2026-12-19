@@ -1,3 +1,11 @@
+> **This is a modified version of [LunaNX](https://github.com/kazar-root/LunaNX) by KazaR-RooT** (based on 5.0.0, December 2026), under the same GPL-3.0 license. Changes:
+>
+> - Gyro aiming (Settings › Gyro aiming: off, right stick or mouse), with its own sensitivity and an option to use it only while ZL is held. Off by default.
+> - A/B/X/Y use the Xbox positions by default.
+> - Moving through an empty game list no longer closes the app, and the drawing command buffer is larger, for an out-of-memory crash seen when opening the search keyboard.
+>
+> Builds come from this repository's Actions tab. Please report problems with these changes here, not to the original project.
+
 <p align="center">
   <img src="resources/img/lunanx_logo.png" width="260" alt="LunaNX 5.0.0 logo">
 </p>

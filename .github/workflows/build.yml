@@ -1,0 +1,36 @@
+name: Build LunaNX
+
+on:
+  push:
+    branches: [main, gyro-aim]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:20260219
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends g++ python3 cmake ninja-build
+      - name: Host tests
+        run: |
+          for t in gyro_aim select_combos menu_and_metrics; do
+            g++ -std=c++20 -Wall -Wextra -Werror -Iapp/src "tests/${t}_test.cpp" -o "/tmp/$t"
+            "/tmp/$t"
+          done
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          bash build.sh
+          sha256sum build/LunaNX.nro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LunaNX
+          path: build/LunaNX.nro
+          if-no-files-found: error

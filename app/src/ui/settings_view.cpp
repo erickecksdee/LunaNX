@@ -34,6 +34,7 @@ const std::vector<std::string> kBufferValues = {"30", "40", "60", "100"};
 const std::vector<std::string> kLayoutCodes = {"Switch", "Xbox"};
 const std::vector<std::string> kLibraryCodes = {"Covers", "List"};
 const std::vector<std::string> kRateSuffixes = {"60", "30"};
+const std::vector<std::string> kGyroCodes = {"Off", "Stick", "Mouse"};
 const std::vector<std::string> kRumbleCodes = {"High", "Low"};
 #ifdef __SWITCH2__
 const std::vector<std::string> kResolutionCodes = {"1080p", "720p"};
@@ -317,6 +318,32 @@ SettingsView::SettingsView(std::function<void()> on_signed_out)
                           Save();
                       });
     list->addView(sensitivity);
+
+    // Visée gyroscopique : tourner la console ou la manette tourne la vue.
+    auto* gyro = new brls::SelectorCell();
+    gyro->init(Tr("Visée gyroscopique"), {Tr("Désactivée"), Tr("Joystick droit"), Tr("Souris")},
+               IndexOf(kGyroCodes, settings_.gyro_mode), [this](int index) {
+                   settings_.gyro_mode = kGyroCodes[index];
+                   Save();
+               });
+    list->addView(gyro);
+    std::vector<std::string> gyro_labels;
+    for (const int value : GyroSensitivities())
+        gyro_labels.push_back(std::to_string(value) + " %");
+    auto* gyro_sensitivity = new brls::SelectorCell();
+    gyro_sensitivity->init(Tr("Sensibilité du gyroscope"), gyro_labels,
+                           IndexOf(gyro_labels, std::to_string(settings_.gyro_sensitivity) + " %"),
+                           [this](int index) {
+                               settings_.gyro_sensitivity = GyroSensitivities()[index];
+                               Save();
+                           });
+    list->addView(gyro_sensitivity);
+    auto* gyro_zl = new brls::BooleanCell();
+    gyro_zl->init(Tr("Gyroscope seulement avec ZL"), settings_.gyro_only_zl, [this](bool on) {
+        settings_.gyro_only_zl = on;
+        Save();
+    });
+    list->addView(gyro_zl);
 
     auto* audio = new brls::BooleanCell();
     audio->init(Tr("Son"), settings_.audio_enabled, [this](bool on) {

@@ -38,8 +38,9 @@ struct StreamSettings
     // Fixé à "Software" (voir Normalize) ; "Auto" et "NVDEC" restent gérés par le décodeur.
     std::string video_backend = "Software";
     bool debug_diagnostics = false;
-    // "Switch" : A Switch = A Xbox (étiquette, par défaut) ; "Xbox" : A Switch = B Xbox (position).
-    std::string controller_layout = "Switch";
+    // "Switch" : A Switch = A Xbox (étiquette) ; "Xbox" : A Switch = B Xbox (position, par
+    // défaut dans ce fork).
+    std::string controller_layout = "Xbox";
     std::string image_quality_mode = "Adaptive";
     // Boutique Amazon utilisée pour la connexion directe (« fr », « de », « com »...) ; vide
     // tant qu'elle n'a pas été choisie au premier lancement.
@@ -67,6 +68,11 @@ struct StreamSettings
     bool low_delay = true;
     // Portée des deux sticks envoyés au jeu, de 25 à 200 % (100 % : telle quelle).
     int stick_sensitivity = 100;
+    // Visée gyroscopique (ce fork) : "Off", "Stick" (pousse le stick droit) ou "Mouse"
+    // (mouvements de souris) ; sa sensibilité en pour cent ; seulement quand ZL est tenu.
+    std::string gyro_mode = "Off";
+    int gyro_sensitivity = 100;
+    bool gyro_only_zl = false;
     // Le clavier violet : sa taille (40 à 100 %), son opacité (20 à 100 %), et sa place
     // en pour cent de l'espace autour de lui (en bas au centre au départ). Changées aussi
     // en jeu : L / R l'opacité, ZL / ZR la taille, un doigt gardé 3 s le déplace.
@@ -78,6 +84,8 @@ struct StreamSettings
 
 // Les valeurs proposées pour la sensibilité des sticks, en pour cent.
 const std::vector<int>& StickSensitivities();
+// Celles de la visée gyroscopique.
+const std::vector<int>& GyroSensitivities();
 
 const std::vector<StreamSettings>& StreamPresets();
 StreamSettings LoadStreamSettings();

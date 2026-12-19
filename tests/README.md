@@ -28,6 +28,14 @@ c++ -std=c++20 -Wall -Wextra -Werror -Iapp/src tests/select_combos_test.cpp -o /
 /tmp/lunanx-select-test
 ```
 
+`gyro_aim_test.cpp` checks gyro aiming: directions with the console flat and upright, noise at
+rest, slow movement, mouse fractions and the limits of the right stick:
+
+```sh
+c++ -std=c++20 -Wall -Wextra -Werror -Iapp/src tests/gyro_aim_test.cpp -o /tmp/lunanx-gyro-test
+/tmp/lunanx-gyro-test
+```
+
 `keyboard_mouse_input_test.cpp` checks the keyboard, mouse button, motion, wheel and pointer
 mode acknowledgement messages against the Luna web client's layout, and the parsing of the
 server's pointer mode:

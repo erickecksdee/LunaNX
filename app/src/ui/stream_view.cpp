@@ -250,6 +250,27 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     // − + A / B / X / Y : le stick droit poussé jusqu'au bord (deux boutons voisins : la diagonale).
     pad = input::PushRightStick(pad, combos.right_x, combos.right_y);
 
+    // Visée gyroscopique : lue à chaque image même quand ZL n'est pas tenu, pour ne jamais
+    // rattraper d'un coup le mouvement fait entre-temps.
+    if (settings.gyro_mode != "Off")
+    {
+        const auto turn = gyro_sensor_.Poll(now);
+        const bool aiming = !settings.gyro_only_zl || raw.left_trigger;
+        if (!aiming)
+            gyro_mouse_.Reset();
+        else if (settings.gyro_mode == "Stick")
+            pad = input::GyroAsRightStick(pad, turn, settings.gyro_sensitivity);
+        // La souris bouge la vue quand le jeu l'a capturée ; libre, elle ferait glisser le
+        // curseur des menus, sauf si le joueur le demande en tenant ZL.
+        else if (phase == LunaStreamSession::Phase::Streaming &&
+                 (session_->pointer_relative() || settings.gyro_only_zl))
+        {
+            int dx = 0, dy = 0;
+            if (gyro_mouse_.Move(turn, settings.gyro_sensitivity, dx, dy))
+                session_->send_input_message(input::LunaInputEncoder::EncodeMouseMotion(dx, dy, 50.0, 50.0));
+        }
+    }
+
     // Envoi à chaque changement, plus un rappel toutes les 100 ms.
     const bool changed = !state_sent_ || pad != last_state_;
     const bool keepalive = now - last_report_at_ >= std::chrono::milliseconds(100);

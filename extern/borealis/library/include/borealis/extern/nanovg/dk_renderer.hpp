@@ -156,7 +156,9 @@ namespace nvg {
                 SamplerType_Total     = 0x10,
             };
         private:
-            static constexpr size_t DynamicCmdSize = 0x20000;
+            // LunaNX fork: 0x20000 could run out on screens with many draws (the on-screen
+            // keyboard over the library), which aborts in deko3d with OutOfMemory.
+            static constexpr size_t DynamicCmdSize = 0x80000;
             static constexpr size_t FragmentUniformSize = sizeof(DKNVGfragUniforms) + 4 - sizeof(DKNVGfragUniforms) % 4;
             static constexpr size_t MaxImages = 0x1000;
 

@@ -69,7 +69,7 @@ StreamSettings Normalize(StreamSettings settings)
     settings.audio_volume = std::clamp(settings.audio_volume, 100, 1600);
     settings.audio_buffer_ms = std::clamp(settings.audio_buffer_ms, 30, 100);
     if (!OneOf(settings.controller_layout, {"Xbox", "Switch"}))
-        settings.controller_layout = "Switch";
+        settings.controller_layout = "Xbox";
     if (!OneOf(settings.library_layout, {"Covers", "List"}))
         settings.library_layout = "Covers";
     if (!OneOf(settings.language, {"de", "en", "es", "fr", "it", "nl", "pl", "pt", "ru", "sv", "zh"}))
@@ -83,6 +83,11 @@ StreamSettings Normalize(StreamSettings settings)
     const auto& sensitivities = StickSensitivities();
     if (std::find(sensitivities.begin(), sensitivities.end(), settings.stick_sensitivity) == sensitivities.end())
         settings.stick_sensitivity = 100;
+    if (!OneOf(settings.gyro_mode, {"Off", "Stick", "Mouse"}))
+        settings.gyro_mode = "Off";
+    const auto& gyro = GyroSensitivities();
+    if (std::find(gyro.begin(), gyro.end(), settings.gyro_sensitivity) == gyro.end())
+        settings.gyro_sensitivity = 100;
     // Par pas de 10, comme dans le jeu.
     if (settings.keyboard_size < 40 || settings.keyboard_size > 100 || settings.keyboard_size % 10 != 0)
         settings.keyboard_size = 100;
@@ -134,6 +139,12 @@ const std::vector<StreamSettings>& StreamPresets()
 const std::vector<int>& StickSensitivities()
 {
     static const std::vector<int> values {25, 50, 75, 100, 125, 150, 175, 200};
+    return values;
+}
+
+const std::vector<int>& GyroSensitivities()
+{
+    static const std::vector<int> values {25, 50, 75, 100, 125, 150, 200, 250, 300, 400};
     return values;
 }
 
@@ -191,6 +202,9 @@ StreamSettings LoadStreamSettings()
     settings.deblocking = JsonBool(r, "deblocking", settings.deblocking);
     settings.low_delay = JsonBool(r, "low_latency", settings.low_delay);
     settings.stick_sensitivity = JsonInt(r, "stick_sensitivity", settings.stick_sensitivity);
+    settings.gyro_mode = JsonField(r, "gyro_mode", settings.gyro_mode);
+    settings.gyro_sensitivity = JsonInt(r, "gyro_sensitivity", settings.gyro_sensitivity);
+    settings.gyro_only_zl = JsonBool(r, "gyro_only_zl", settings.gyro_only_zl);
     settings.keyboard_size = JsonInt(r, "virtual_keyboard_size", settings.keyboard_size);
     settings.keyboard_opacity = JsonInt(r, "virtual_keyboard_opacity", settings.keyboard_opacity);
     settings.keyboard_x = JsonInt(r, "virtual_keyboard_x", settings.keyboard_x);
@@ -229,6 +243,9 @@ bool SaveStreamSettings(const StreamSettings& settings)
     json_object_set_new(r, "deblocking", json_boolean(clean.deblocking));
     json_object_set_new(r, "low_latency", json_boolean(clean.low_delay));
     json_object_set_new(r, "stick_sensitivity", json_integer(clean.stick_sensitivity));
+    json_object_set_new(r, "gyro_mode", json_string(clean.gyro_mode.c_str()));
+    json_object_set_new(r, "gyro_sensitivity", json_integer(clean.gyro_sensitivity));
+    json_object_set_new(r, "gyro_only_zl", json_boolean(clean.gyro_only_zl));
     json_object_set_new(r, "virtual_keyboard_size", json_integer(clean.keyboard_size));
     json_object_set_new(r, "virtual_keyboard_opacity", json_integer(clean.keyboard_opacity));
     json_object_set_new(r, "virtual_keyboard_x", json_integer(clean.keyboard_x));

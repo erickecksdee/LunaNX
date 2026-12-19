@@ -4,6 +4,7 @@
 #pragma once
 
 #include "input/controller_delivery_policy.hpp"
+#include "input/gyro_sensor.hpp"
 #include "input/select_combos.hpp"
 #include "input/stream_menu_buttons.hpp"
 #include "input/luna_input_encoder.hpp"
@@ -92,6 +93,9 @@ class StreamView : public brls::Box
     input::GamepadState last_state_ {};
     bool state_sent_ = false;
     KeyboardMouseInput keyboard_mouse_;
+    // La visée gyroscopique des réglages.
+    input::GyroSensor gyro_sensor_;
+    input::GyroMouse gyro_mouse_;
     ui::GameKeyboard keyboard_;
     // Le cadre où il est dessiné (x, y, largeur, hauteur), et les doigts sur l'écran.
     std::array<float, 4> keyboard_frame_ {0, 0, 1280, 720};

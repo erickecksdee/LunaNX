@@ -1475,17 +1475,13 @@ View* View::getNextFocus(FocusDirection direction, View* currentView)
 
 void View::setCustomNavigationRoute(FocusDirection direction, View* target)
 {
-    if (!this->focusable)
-        fatal("Only focusable views can have a custom navigation route");
-
+    // LunaNX fork: a view that is not focusable right now (an empty carousel) keeps its route
+    // for later; this used to end the app.
     this->customFocusByPtr[direction] = target;
 }
 
 void View::setCustomNavigationRoute(FocusDirection direction, std::string targetId)
 {
-    if (!this->focusable)
-        fatal("Only focusable views can have a custom navigation route");
-
     this->customFocusById[direction] = targetId;
 }
 
