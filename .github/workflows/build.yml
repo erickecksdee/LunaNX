@@ -18,6 +18,13 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends g++ python3 cmake ninja-build
+      # The image has every Switch library; LunaNX ships its own copies of these, which an
+      # install following the README would use.
+      - name: Set aside libraries LunaNX bundles
+        run: |
+          cd "$DEVKITPRO/portlibs/switch"
+          rm -rf include/tinyxml2.h include/cjson include/cJSON.h include/fmt include/srtp2 include/usrsctp.h \
+            lib/libtinyxml2.a lib/libcjson.a lib/libfmt.a lib/libsrtp2.a lib/libusrsctp.a
       - name: Host tests
         run: |
           for t in gyro_aim select_combos menu_and_metrics; do
@@ -25,9 +32,10 @@ jobs:
             "/tmp/$t"
           done
       - name: Build
+        shell: bash
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          bash build.sh
+          bash build.sh 2>&1 | tee build.log
           sha256sum build/LunaNX.nro
       - uses: actions/upload-artifact@v4
         with:
