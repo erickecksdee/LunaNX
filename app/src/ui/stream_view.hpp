@@ -96,6 +96,13 @@ class StreamView : public brls::Box
     // La visée gyroscopique des réglages.
     input::GyroSensor gyro_sensor_;
     input::GyroMouse gyro_mouse_;
+    // Sa mesure pour les infos (L + R + −) et le journal : le plus rapide de la dernière
+    // seconde, et le total depuis la dernière ligne du journal.
+    void ReportGyro(const input::GyroTurn& turn, std::chrono::steady_clock::time_point now);
+    float gyro_peak_ = 0, gyro_degrees_ = 0;
+    int gyro_sent_ = 0;
+    std::string gyro_text_;
+    std::chrono::steady_clock::time_point gyro_text_at_ {}, gyro_log_at_ {};
     ui::GameKeyboard keyboard_;
     // Le cadre où il est dessiné (x, y, largeur, hauteur), et les doigts sur l'écran.
     std::array<float, 4> keyboard_frame_ {0, 0, 1280, 720};

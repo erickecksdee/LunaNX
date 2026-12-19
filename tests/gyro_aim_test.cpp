@@ -79,10 +79,21 @@ int main()
 
     // Stick: right and up are positive; it never overflows.
     GamepadState rest;
-    auto pad = GyroAsRightStick(rest, {1.6f, 0, 0.016f}, 100); // 100 degrees per second
-    Check(pad.right_x > 16000 && pad.right_x < 19500 && pad.right_y == 0, "stick half way right");
-    pad = GyroAsRightStick(rest, {0, 1.6f, 0.016f}, 100);
+    auto pad = GyroAsRightStick(rest, {0.32f, 0, 0.016f}, 100); // 20 degrees per second
+    Check(pad.right_x > 16000 && pad.right_x < 21000 && pad.right_y == 0, "a gentle turn is well past the dead zone");
+    pad = GyroAsRightStick(rest, {0, 0.32f, 0.016f}, 100);
     Check(pad.right_y > 16000 && pad.right_x == 0, "stick up");
+    pad = GyroAsRightStick(rest, {1.6f, 0, 0.016f}, 100); // 100 degrees per second
+    Check(pad.right_x == 32767, "a fast turn is the edge");
+    pad = GyroAsRightStick(rest, {0.024f, 0, 0.016f}, 400); // 1.5 degrees per second
+    Check(pad == rest, "hands holding still");
+    int last = 0;
+    for (int speed = 2; speed <= 120; ++speed)
+    {
+        pad = GyroAsRightStick(rest, {static_cast<float>(speed) * 0.016f, 0, 0.016f}, 100);
+        Check(pad.right_x >= last, "faster never pushes less");
+        last = pad.right_x;
+    }
     pad = GyroAsRightStick(rest, {100, -100, 0.016f}, 400);
     Check(pad.right_x > 20000 && pad.right_y < -20000, "stick at the edge");
     GamepadState full;

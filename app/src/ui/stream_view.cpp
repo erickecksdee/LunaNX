@@ -11,6 +11,7 @@ LUNANX_SOURCE_ORIGIN(u344b356fdce442f337f5, "344b356fdce442f337f5")
 #include "stream/ffmpeg/AVFrameHolder.hpp"
 #include "ui/keyboard_canvas.hpp"
 #include "ui/theme.hpp"
+#include "webrtc/internal.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -259,7 +260,11 @@ void StreamView::HandleInput(const brls::ControllerState& state)
         if (!aiming)
             gyro_mouse_.Reset();
         else if (settings.gyro_mode == "Stick")
+        {
+            const auto before = pad;
             pad = input::GyroAsRightStick(pad, turn, settings.gyro_sensitivity);
+            gyro_sent_ += pad != before;
+        }
         // La souris bouge la vue quand le jeu l'a capturée ; libre, elle ferait glisser le
         // curseur des menus, sauf si le joueur le demande en tenant ZL.
         else if (phase == LunaStreamSession::Phase::Streaming &&
@@ -267,8 +272,10 @@ void StreamView::HandleInput(const brls::ControllerState& state)
         {
             int dx = 0, dy = 0;
             if (gyro_mouse_.Move(turn, settings.gyro_sensitivity, dx, dy))
-                session_->send_input_message(input::LunaInputEncoder::EncodeMouseMotion(dx, dy, 50.0, 50.0));
+                gyro_sent_ += session_->send_input_message(
+                    input::LunaInputEncoder::EncodeMouseMotion(dx, dy, 50.0, 50.0)) ? 1 : 0;
         }
+        ReportGyro(turn, now);
     }
 
     // Envoi à chaque changement, plus un rappel toutes les 100 ms.
@@ -287,6 +294,33 @@ void StreamView::HandleInput(const brls::ControllerState& state)
     else
     {
         state_sent_ = false;
+    }
+}
+
+void StreamView::ReportGyro(const input::GyroTurn& turn, std::chrono::steady_clock::time_point now)
+{
+    const float degrees = std::sqrt(turn.right * turn.right + turn.up * turn.up);
+    gyro_degrees_ += degrees;
+    if (turn.seconds > 0.0f)
+        gyro_peak_ = std::max(gyro_peak_, degrees / turn.seconds);
+    if (now - gyro_text_at_ >= std::chrono::seconds(1))
+    {
+        gyro_text_at_ = now;
+        gyro_text_ = std::string("Gyro: ") + gyro_sensor_.Name() + ", " +
+                     std::to_string(static_cast<int>(std::lround(gyro_peak_))) + " °/s";
+        gyro_peak_ = 0;
+    }
+    if (now - gyro_log_at_ >= std::chrono::seconds(15))
+    {
+        gyro_log_at_ = now;
+        webrtc::internal::AppendStreamLog("GYRO mode=" + session_->settings().gyro_mode + " source=" + gyro_sensor_.Name() +
+                        " samples=" + std::to_string(gyro_sensor_.Samples()) +
+                        " attributes=" + std::to_string(gyro_sensor_.Attributes()) +
+                        " degrees=" + std::to_string(static_cast<int>(gyro_degrees_)) +
+                        " sent=" + std::to_string(gyro_sent_) +
+                        " pointer=" + (session_->pointer_relative() ? "relative" : "free"));
+        gyro_degrees_ = 0;
+        gyro_sent_ = 0;
     }
 }
 
@@ -583,7 +617,8 @@ void StreamView::UpdateQuickStats(std::chrono::steady_clock::time_point now)
 
 void StreamView::DrawQuickStats(NVGcontext* vg, float x, float y, float width)
 {
-    const std::string text = quick_battery_ + "   |   " + quick_clock_ + "   |   " + quick_rates_;
+    const std::string text = quick_battery_ + "   |   " + quick_clock_ + "   |   " + quick_rates_ +
+                             (gyro_text_.empty() ? std::string() : "   |   " + gyro_text_);
     nvgSave(vg);
     nvgFontFaceId(vg, brls::Application::getDefaultFont());
     float font_size = 18;

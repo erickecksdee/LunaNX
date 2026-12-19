@@ -116,33 +116,34 @@ class GyroMouse
 };
 
 // Adds the turn to the right stick: the faster the turn, the further the stick. At 100 %,
-// 200 degrees per second pushes it all the way.
+// 90 degrees per second pushes it all the way. Shooters ignore the first part of the stick
+// and then turn very slowly for small pushes, so an ordinary turn of the wrists (10 to 40
+// degrees per second) has to start past that part and rise quickly.
 inline GamepadState GyroAsRightStick(GamepadState state, const GyroTurn& turn, int percent)
 {
     if (!(turn.seconds > 0.0f))
         return state;
-    constexpr float kFullDegreesPerSecond = 200.0f;
-    // Games ignore small pushes: start past a usual dead zone when the stick itself is at rest.
-    constexpr float kDeadZone = 0.10f, kFadeIn = 0.02f;
+    constexpr float kFullDegreesPerSecond = 90.0f;
+    constexpr float kDeadZone = 0.25f, kCurve = 0.6f;
+    // Below the first speed the hands are only holding the console; from the second on the
+    // push is whole.
+    constexpr float kStill = 2.0f, kMoving = 6.0f;
     constexpr float kMax = 32767.0f;
-    const float scale = static_cast<float>(percent) / 100.0f / kFullDegreesPerSecond / turn.seconds;
-    float x = turn.right * scale, y = turn.up * scale;
-    const float push = std::sqrt(x * x + y * y);
-    if (push < 0.0005f)
+    const float speed = std::sqrt(turn.right * turn.right + turn.up * turn.up) / turn.seconds;
+    if (speed <= kStill)
         return state;
-    if (state.right_x == 0 && state.right_y == 0)
-    {
-        const float start = kDeadZone * std::min(1.0f, push / kFadeIn);
-        const float wanted = std::min(1.0f, start + push * (1.0f - kDeadZone));
-        x *= wanted / push;
-        y *= wanted / push;
-    }
-    const auto add = [kMax](std::int16_t axis, float amount) {
-        const float sum = static_cast<float>(axis) + amount * kMax;
+    const float ramp = std::min(1.0f, (speed - kStill) / (kMoving - kStill));
+    const float push = std::min(1.0f, speed * static_cast<float>(percent) / 100.0f / kFullDegreesPerSecond);
+    // With the stick already pushed, the game is past its dead zone.
+    const float start = state.right_x == 0 && state.right_y == 0 ? kDeadZone : 0.0f;
+    const float amount = ramp * (start + (1.0f - start) * std::pow(push, kCurve));
+    const float per_degree = amount / (speed * turn.seconds);
+    const auto add = [kMax](std::int16_t axis, float part) {
+        const float sum = static_cast<float>(axis) + part * kMax;
         return static_cast<std::int16_t>(std::lround(std::clamp(sum, -kMax, kMax)));
     };
-    state.right_x = add(state.right_x, x);
-    state.right_y = add(state.right_y, y);
+    state.right_x = add(state.right_x, turn.right * per_degree);
+    state.right_y = add(state.right_y, turn.up * per_degree);
     return state;
 }
 

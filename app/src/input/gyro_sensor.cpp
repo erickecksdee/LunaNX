@@ -33,6 +33,18 @@ GyroSensor::Source GyroSensor::Find()
     return Source::None;
 }
 
+const char* GyroSensor::Name() const
+{
+    switch (source_)
+    {
+        case Source::Handheld: return "handheld";
+        case Source::ProController: return "Pro Controller";
+        case Source::JoyConPair: return "right Joy-Con";
+        case Source::None: break;
+    }
+    return "none";
+}
+
 void GyroSensor::Use(Source source)
 {
     source_ = source;
@@ -93,8 +105,9 @@ GyroTurn GyroSensor::Poll(std::chrono::steady_clock::time_point now)
         if (state.sampling_number <= sample_)
             continue;
         sample_ = state.sampling_number;
-        if (!(state.attributes & HidSixAxisSensorAttribute_IsConnected))
-            continue;
+        // The attributes are only reported, not trusted: borealis does not check them either.
+        attributes_ = state.attributes;
+        ++samples_;
         const float seconds = state.delta_time ? static_cast<float>(state.delta_time) / 1e9f : kUsualSeconds;
         integrator_.Add({state.angular_velocity.x, state.angular_velocity.y, state.angular_velocity.z},
                         {state.acceleration.x, state.acceleration.y, state.acceleration.z}, seconds, turn);

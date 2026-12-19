@@ -6,6 +6,6 @@
 namespace lunanx
 {
 
-constexpr const char* kAppVersion = "5.0.0-gyro1";
+constexpr const char* kAppVersion = "5.0.0-gyro2";
 
 } // namespace lunanx
